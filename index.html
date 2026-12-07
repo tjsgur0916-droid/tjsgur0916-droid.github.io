@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>EARTH LIVE KOREA — 실시간 3D 지구 날씨·지진·ISS</title>
+<meta name="description" content="서버비 0원 · Open-Meteo · USGS · NASA 공개 데이터로 움직이는 3D 지구본. 도시 검색, 48시간 예보, 생활 지수, 9:16 릴스 뷰." />
+<meta name="theme-color" content="#04070e" />
+<meta property="og:title" content="EARTH LIVE KOREA — 실시간 3D 지구" />
+<meta property="og:description" content="지금 지구의 바람·지진·우주정거장을 한 화면에. 한국 도시 검색 + 48시간 예보 + 생활 지수." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   EARTH LIVE KOREA — single-file prototype
+   • 100% client-side, no API keys, no backend cost
+   • Data: Open-Meteo (CC BY 4.0) · USGS · WhereTheISS.at
+   • Monetization: AdSense placeholders + rewarded unlock + affiliate
+   ============================================================ */
+:root{
+  --bg:#04070e;
+  --panel:rgba(9,15,27,.82);
+  --panel-2:rgba(14,23,39,.92);
+  --line:rgba(120,190,255,.14);
+  --line-soft:rgba(120,190,255,.08);
+  --txt:#e9f2ff;
+  --mut:#8ea6c4;
+  --mut-2:#63799a;
+  --cyan:#3fe0ff;
+  --violet:#8b7bff;
+  --amber:#ffc46b;
+  --green:#5ee6a8;
+  --red:#ff6b6b;
+  --pink:#ff8fc7;
+  --font:"Pretendard","Pretendard Variable","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  --num:"Outfit","Pretendard","Noto Sans KR",system-ui,sans-serif;
+  --r:18px;
+  --shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.045);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--txt);font-family:var(--font);
+  overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-size:14px;
+}
+button,input{font-family:inherit}
+button{cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(120,190,255,.18);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+.hidden{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- globe stage ---------- */
+#globeWrap{position:fixed;inset:0;z-index:0;transition:all .55s cubic-bezier(.22,.8,.24,1)}
+#globe{width:100%;height:100%}
+#globe canvas{display:block}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(115% 85% at 52% 46%,rgba(0,0,0,0) 38%,rgba(2,4,10,.55) 100%)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+
+/* ---------- top bar ---------- */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;flex-direction:column;pointer-events:none}
+#topbar>*{pointer-events:auto}
+
+#ticker{height:30px;display:flex;align-items:center;gap:10px;padding:0 12px;
+  background:linear-gradient(180deg,rgba(3,7,14,.94),rgba(3,7,14,.72));
+  border-bottom:1px solid rgba(120,190,255,.09);backdrop-filter:blur(14px);
+  font-size:11.5px;letter-spacing:.01em;overflow:hidden;white-space:nowrap}
+.live-badge{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#ff6b8a;font-size:10.5px;letter-spacing:.14em;flex:0 0 auto}
+.live-badge i{width:6px;height:6px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 10px #ff4d6d;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+.ticker-mask{flex:1 1 auto;overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.ticker-track{display:inline-flex;gap:26px;white-space:nowrap;animation:marquee 46s linear infinite;will-change:transform}
+.ticker-mask:hover .ticker-track{animation-play-state:paused}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick{display:inline-flex;align-items:center;gap:6px;color:#a9c0dc}
+.tick b{color:#eaf7ff;font-weight:700;font-variant-numeric:tabular-nums}
+.tick .dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.tick .warn{color:var(--amber)}
+.ticker-clock{flex:0 0 auto;color:#cfe4ff;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.04em}
+
+#nav{height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;
+  background:linear-gradient(180deg,rgba(4,8,15,.86),rgba(4,8,15,.35) 75%,transparent);
+  backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-width:0}
+.brand-mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;
+  background:radial-gradient(circle at 30% 25%,#1d4f7a,#0a1930 70%);border:1px solid rgba(90,200,255,.35);
+  box-shadow:0 0 18px rgba(56,180,255,.25), inset 0 0 12px rgba(60,180,255,.2)}
+.brand-txt{display:flex;flex-direction:column;line-height:1.05}
+.brand-txt b{font-family:var(--num);font-weight:800;font-size:15px;letter-spacing:.12em}
+.brand-txt b span{color:var(--cyan)}
+.brand-txt small{font-size:10px;color:var(--mut);letter-spacing:.06em;margin-top:3px}
+
+.searchbox{position:relative;flex:0 1 300px;min-width:150px}
+.searchbox input{width:100%;height:38px;padding:0 36px 0 34px;border-radius:12px;color:var(--txt);
+  background:rgba(10,18,31,.75);border:1px solid rgba(120,190,255,.18);outline:none;font-size:13px;
+  transition:.2s}
+.searchbox input::placeholder{color:#6c86a6}
+.searchbox input:focus{border-color:rgba(63,224,255,.55);box-shadow:0 0 0 3px rgba(63,224,255,.1);background:rgba(12,22,38,.9)}
+.searchbox .mag{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#7d97b6;font-size:13px}
+.searchbox .spin{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:13px;height:13px;border-radius:50%;
+  border:2px solid rgba(120,190,255,.2);border-top-color:var(--cyan);animation:spin .7s linear infinite;display:none}
+@keyframes spin{to{transform:translateY(-50%) rotate(360deg)}}
+#searchResults{position:absolute;top:44px;left:0;right:0;background:rgba(8,14,26,.97);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 24px 50px rgba(0,0,0,.6);overflow:hidden;z-index:40;max-height:300px;overflow-y:auto}
+#searchResults div{padding:9px 12px;display:flex;justify-content:space-between;gap:10px;font-size:12.5px;cursor:pointer;border-bottom:1px solid rgba(120,190,255,.06)}
+#searchResults div:hover{background:rgba(63,224,255,.09)}
+#searchResults div b{font-weight:700}
+#searchResults div span{color:var(--mut);font-size:11px}
+#searchResults .empty{color:var(--mut);cursor:default;justify-content:center}
+
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none;padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:32px;padding:0 12px;border-radius:11px;font-size:12.5px;font-weight:600;color:#b8cde7;
+  background:rgba(12,21,36,.6);border:1px solid rgba(120,190,255,.14);transition:.18s}
+.chip:hover{color:#fff;border-color:rgba(120,190,255,.4);background:rgba(20,36,58,.8)}
+.chip.on{color:#031018;background:linear-gradient(135deg,#5ce6ff,#7f8dff);border-color:transparent;font-weight:800;
+  box-shadow:0 0 18px rgba(80,200,255,.35)}
+
+.nav-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.lang{display:flex;height:32px;border-radius:10px;overflow:hidden;border:1px solid rgba(120,190,255,.18);background:rgba(10,18,31,.7)}
+.lang button{padding:0 10px;font-size:11.5px;font-weight:800;color:#8ea6c4;letter-spacing:.06em}
+.lang button.on{background:rgba(63,224,255,.16);color:#c8f4ff}
+.icon-btn{height:32px;padding:0 12px;border-radius:10px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;
+  background:rgba(12,21,36,.7);border:1px solid rgba(120,190,255,.18);color:#cfe3fb;transition:.18s;white-space:nowrap}
+.icon-btn:hover{border-color:rgba(120,190,255,.45);background:rgba(20,36,58,.85);transform:translateY(-1px)}
+.icon-btn.accent{background:linear-gradient(135deg,rgba(63,224,255,.18),rgba(139,123,255,.18));border-color:rgba(120,220,255,.4);color:#dff8ff}
+.icon-btn.gold{background:linear-gradient(135deg,rgba(255,196,107,.16),rgba(255,143,199,.14));border-color:rgba(255,196,107,.38);color:#ffe6bf}
+
+/* ---------- panels ---------- */
+.panel{position:fixed;top:156px;bottom:20px;width:344px;z-index:12;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:12px;padding-bottom:8px;scrollbar-width:thin}
+.panel > *{flex:0 0 auto}
+#leftPanel{left:16px;top:152px}
+#rightPanel{right:16px;top:152px;width:306px}
+.card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(125%);padding:14px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(120,220,255,.35),transparent);opacity:.5}
+.card h3{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9db6d6;font-weight:800;display:flex;align-items:center;gap:7px}
+.card h3 .tag{margin-left:auto;font-size:10px;letter-spacing:.02em;color:#7d95b4;font-weight:600;text-transform:none}
+
+/* now card */
+.now{padding:0;overflow:hidden}
+.now-top{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 14px 0}
+.place-name{font-size:20px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.place-name .flag{font-size:15px}
+.place-region{font-size:11.5px;color:var(--mut);margin-top:3px}
+.cond-big{font-size:34px;line-height:1;filter:drop-shadow(0 0 14px rgba(120,220,255,.35))}
+.temp-row{display:flex;align-items:flex-start;gap:4px;padding:6px 14px 0}
+.temp{font-family:var(--num);font-size:62px;font-weight:700;line-height:.95;letter-spacing:-.04em;
+  background:linear-gradient(180deg,#ffffff,#9fe4ff 60%,#5fb6e8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.temp small{font-size:26px;font-weight:600;color:#a8d8f5;-webkit-text-fill-color:#a8d8f5}
+.temp-meta{display:flex;flex-direction:column;gap:4px;padding-top:10px;font-size:11.5px;color:var(--mut)}
+.temp-meta b{color:#dceeff;font-weight:700}
+.cond-label{padding:2px 14px 10px;font-size:13px;color:#cfe6ff;font-weight:600}
+.cond-label span{color:var(--mut);font-weight:500;font-size:11.5px;margin-left:6px}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line-soft);border-top:1px solid var(--line-soft)}
+.mini-grid>div{background:rgba(8,14,25,.5);padding:7px 14px;display:flex;flex-direction:column;gap:2px}
+.mini-grid span{font-size:10.5px;color:var(--mut-2);letter-spacing:.04em}
+.mini-grid b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.updated{padding:8px 14px;font-size:10px;color:#5f7796;display:flex;justify-content:space-between;border-top:1px solid var(--line-soft)}
+
+/* indices */
+.idx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.idx{background:rgba(8,14,25,.55);border:1px solid var(--line-soft);border-radius:13px;padding:8px 9px;position:relative;overflow:hidden;min-height:64px}
+.idx::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--tone,var(--cyan));opacity:.8}
+.idx .k{font-size:10.5px;color:var(--mut);display:flex;align-items:center;gap:5px;letter-spacing:.02em}
+.idx .v{font-size:15px;font-weight:800;margin-top:5px;line-height:1.15;letter-spacing:-.01em}
+.idx .s{font-size:10.5px;color:#7f96b6;margin-top:3px;line-height:1.3}
+
+/* timeline */
+.tl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.tl-head b{font-size:13px;font-weight:800}
+.tl-head .when{font-size:11.5px;color:var(--cyan);font-weight:700;font-variant-numeric:tabular-nums}
+.tl-head .when.forecast{color:var(--amber)}
+#chart{width:100%;height:64px;display:block;border-radius:9px;background:rgba(6,11,20,.6);border:1px solid var(--line-soft)}
+input[type=range]{-webkit-appearance:none;width:100%;height:22px;background:transparent;margin:2px 0 0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,rgba(63,224,255,.55),rgba(139,123,255,.55))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;
+  border:3px solid #2bd3ff;margin-top:-6px;box-shadow:0 0 14px rgba(63,224,255,.8);cursor:grab}
+.tl-scale{display:flex;justify-content:space-between;font-size:9.5px;color:#63799a;letter-spacing:.03em;margin-top:-2px}
+.tl-actions{display:flex;gap:7px;margin-top:7px}
+.tl-actions .btn{flex:1}
+
+.btn{height:33px;border-radius:11px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(14,25,42,.9);border:1px solid rgba(120,190,255,.2);color:#d9ecff;transition:.18s;white-space:nowrap}
+.btn:hover{border-color:rgba(120,190,255,.45);background:rgba(22,40,64,.95);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#5ce6ff,#7f8dff);color:#04121b;border:0;font-weight:800;box-shadow:0 6px 20px rgba(70,190,255,.28)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:rgba(10,18,31,.6)}
+.btn .lock{font-size:10px;opacity:.8}
+.btn.playing{background:linear-gradient(135deg,#ffd08a,#ff9dbd);color:#241017;border:0}
+
+/* ad slots */
+.ad-slot{position:relative;border:1px dashed rgba(140,200,255,.25);border-radius:14px;background:
+  repeating-linear-gradient(135deg,rgba(14,24,40,.55) 0 12px,rgba(10,18,31,.55) 12px 24px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#6f88a8;text-align:center;padding:12px 10px}
+.ad-slot .ad-tag{position:absolute;top:7px;left:9px;font-size:9px;letter-spacing:.12em;font-weight:800;color:#7f9cbd;
+  border:1px solid rgba(140,200,255,.22);border-radius:5px;padding:1px 5px;background:rgba(6,11,20,.7)}
+.ad-slot .ad-main{font-size:11.5px;font-weight:700;color:#8aa4c4;letter-spacing:.02em}
+.ad-slot .ad-sub{font-size:9.5px;color:#5c7494;letter-spacing:.02em}
+.ad-top{margin:0 16px;height:46px;flex-direction:row;gap:10px;border-radius:12px}
+.ad-side{height:172px}
+.ad-anchor{position:fixed;left:10px;right:10px;bottom:8px;height:52px;z-index:26;display:none;flex-direction:row;gap:10px}
+@media(max-width:980px){.ad-anchor{display:flex}#leftPanel{bottom:76px}}
+
+/* right panel bits */
+.layer-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(120,190,255,.06);font-size:12.5px}
+.layer-row:last-child{border-bottom:0}
+.layer-row .lbl{display:flex;align-items:center;gap:8px;color:#cbdff5}
+.layer-row .lbl i{font-size:13px;width:16px;text-align:center}
+.sw{width:36px;height:20px;border-radius:20px;background:rgba(120,190,255,.14);position:relative;transition:.2s;flex:0 0 auto}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#7f97b5;transition:.2s}
+.sw.on{background:rgba(63,224,255,.3)}
+.sw.on::after{left:18px;background:#5ce6ff;box-shadow:0 0 10px rgba(63,224,255,.8)}
+
+.quake-list{display:flex;flex-direction:column;gap:6px;max-height:158px;overflow-y:auto}
+.qrow{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:9px;background:rgba(8,14,25,.55);border:1px solid rgba(120,190,255,.06);transition:.15s}
+.qrow:hover{background:rgba(20,36,58,.7);border-color:rgba(120,190,255,.22)}
+.qmag{flex:0 0 34px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;color:#1a0d05}
+.qplace{flex:1 1 auto;min-width:0;font-size:11.5px;color:#cfe2f7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qmeta{flex:0 0 auto;font-size:9.5px;color:#6d86a6;text-align:right;line-height:1.25}
+.iss-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.iss-grid>div{background:rgba(8,14,25,.55);border:1px solid var(--line-soft);border-radius:10px;padding:7px 9px}
+.iss-grid span{display:block;font-size:9.5px;color:#6d86a6;letter-spacing:.04em}
+.iss-grid b{font-size:12px;font-variant-numeric:tabular-nums;font-weight:700}
+
+/* affiliate */
+.aff{padding:13px}
+.aff-head{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.pill-tag{font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:3px 7px;border-radius:6px;
+  background:rgba(255,196,107,.14);color:#ffd79b;border:1px solid rgba(255,196,107,.28)}
+.aff-sub{font-size:9.5px;color:#6d86a6;margin-left:auto}
+.aff-body{display:flex;gap:10px;align-items:center}
+.aff-ico{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;font-size:22px;
+  background:radial-gradient(circle at 30% 25%,rgba(63,224,255,.18),rgba(139,123,255,.1));border:1px solid rgba(120,200,255,.22)}
+.aff-title{font-size:13.5px;font-weight:800;line-height:1.25}
+.aff-reason{font-size:10.5px;color:#8ba4c2;margin-top:3px;line-height:1.35}
+.btn-aff{margin-top:10px;width:100%;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:linear-gradient(135deg,rgba(255,196,107,.9),rgba(255,143,199,.85));color:#231018;font-weight:800;font-size:12.5px;transition:.18s}
+.btn-aff:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.aff-dis{margin-top:7px;font-size:9px;color:#5f7796;line-height:1.35}
+.aff-mobile{display:none;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(255,196,107,.16),rgba(255,143,199,.14));border:1px solid rgba(255,196,107,.32);
+  color:#ffe4c4;font-size:11.5px;font-weight:800}
+@media(max-width:980px){.aff-mobile{display:flex}}
+.moyo{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:13px;background:rgba(10,18,31,.7);
+  border:1px solid rgba(120,190,255,.12)}
+.moyo .mi{font-size:18px}
+.moyo b{display:block;font-size:11.5px;font-weight:800}
+.moyo span{display:block;font-size:9.5px;color:#7991b0;margin-top:2px}
+.moyo a{margin-left:auto;font-size:10.5px;font-weight:800;color:#9ff0ff;border:1px solid rgba(120,220,255,.3);
+  padding:5px 9px;border-radius:8px;white-space:nowrap}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:10px;color:#7f96b6}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+/* ---------- city pills over globe ---------- */
+.city-pill{position:absolute;transform:translate(-50%,-50%);cursor:pointer;transition:opacity .18s;pointer-events:auto}
+.city-pill .pin{display:flex;align-items:center;gap:5px;padding:3px 7px 3px 6px;border-radius:20px;
+  font-size:11px;font-weight:700;color:#dff4ff;white-space:nowrap;
+  background:rgba(6,16,28,.8);border:1px solid rgba(110,210,255,.28);backdrop-filter:blur(6px);
+  box-shadow:0 4px 16px rgba(0,0,0,.45);transition:transform .18s,border-color .18s}
+.city-pill:hover .pin{transform:scale(1.07);border-color:rgba(110,220,255,.8)}
+.city-pill i{width:5px;height:5px;border-radius:50%;background:#5ce6ff;box-shadow:0 0 7px currentColor}
+.city-pill b{font-weight:800;font-variant-numeric:tabular-nums;color:#a9eeff;font-size:10.5px}
+.city-pill.sel .pin{background:linear-gradient(135deg,rgba(63,224,255,.94),rgba(139,123,255,.94));color:#04121b;border-color:transparent;
+  box-shadow:0 0 22px rgba(80,200,255,.55)}
+.city-pill.sel b{color:#04121b}
+.city-pill.sel i{background:#04121b;box-shadow:none}
+.city-pill.iss .pin{border-color:rgba(255,143,199,.5);color:#ffe1ef;background:rgba(40,10,28,.82)}
+.city-pill.iss i{background:#ff8fc7;box-shadow:0 0 8px #ff8fc7}
+
+/* ---------- teleport card ---------- */
+#teleportCard{position:fixed;left:376px;bottom:22px;width:330px;z-index:18;padding:14px;border-radius:20px;
+  background:linear-gradient(160deg,rgba(24,18,44,.94),rgba(8,16,30,.94));
+  border:1px solid rgba(180,150,255,.28);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 40px rgba(139,123,255,.12);
+  backdrop-filter:blur(20px);animation:pop .45s cubic-bezier(.2,.9,.25,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+#teleportCard .tk{font-size:10px;letter-spacing:.14em;font-weight:800;color:#c9b6ff;display:flex;align-items:center;gap:6px}
+#teleportCard .tclose{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;color:#a9b9d4;
+  background:rgba(255,255,255,.06);font-size:11px;display:grid;place-items:center}
+.tplace{font-size:24px;font-weight:900;margin-top:9px;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px}
+.tplace small{font-size:11px;color:#9fb0cc;font-weight:600;letter-spacing:0}
+.tmain{display:flex;align-items:baseline;gap:10px;margin-top:4px}
+.tmain .tt{font-family:var(--num);font-size:44px;font-weight:700;line-height:1;
+  background:linear-gradient(180deg,#fff,#c3b3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tmain .tm{font-size:11.5px;color:#a9b9d4;font-variant-numeric:tabular-nums}
+.tcond{font-size:12.5px;color:#dfe9ff;margin-top:7px;line-height:1.4}
+.trow{display:flex;gap:7px;margin-top:12px}
+.trow .btn{flex:1;height:32px;font-size:11.5px}
+
+/* ---------- explore drawer ---------- */
+.explore-inline{display:flex;align-items:center;gap:8px;width:100%;height:44px;padding:0 14px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(63,224,255,.14),rgba(139,123,255,.14));border:1px solid rgba(120,220,255,.3);
+  color:#dff8ff;font-size:12.5px;font-weight:800;transition:.18s}
+.explore-inline:hover{border-color:rgba(120,220,255,.6);transform:translateY(-1px)}
+.explore-inline b{margin-left:auto;font-size:10.5px;color:#9ff0ff;background:rgba(63,224,255,.14);padding:2px 7px;border-radius:8px}
+#exploreBtn{display:none;position:fixed;right:16px;bottom:20px;z-index:22;height:40px;padding:0 15px;border-radius:14px;display:flex;align-items:center;gap:7px;
+  font-size:12.5px;font-weight:800;color:#dff8ff;background:linear-gradient(135deg,rgba(63,224,255,.22),rgba(139,123,255,.22));
+  border:1px solid rgba(120,220,255,.38);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#exploreBtn{display:none}
+#exploreBtn:hover{transform:translateY(-2px);border-color:rgba(120,220,255,.7)}
+#exploreDrawer{position:fixed;right:16px;bottom:70px;width:330px;max-height:min(70vh,560px);z-index:23;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(13,21,36,.97),rgba(7,12,22,.97));border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 30px 70px rgba(0,0,0,.6);backdrop-filter:blur(20px);overflow:hidden;animation:pop .3s ease}
+#exploreDrawer header{padding:14px 16px 10px;border-bottom:1px solid var(--line-soft)}
+#exploreDrawer header b{font-size:14px;font-weight:800}
+#exploreDrawer header p{margin:4px 0 0;font-size:10.5px;color:var(--mut);line-height:1.4}
+#exploreDrawer ul{list-style:none;margin:0;padding:8px;overflow-y:auto}
+#exploreDrawer li a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;transition:.15s}
+#exploreDrawer li a:hover{background:rgba(63,224,255,.09)}
+#exploreDrawer .ei{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;font-size:16px;
+  background:rgba(120,190,255,.09);border:1px solid rgba(120,190,255,.14)}
+#exploreDrawer .et b{display:block;font-size:12px;font-weight:800}
+#exploreDrawer .et span{display:block;font-size:10px;color:#7f96b6;margin-top:2px;line-height:1.3}
+#exploreDrawer footer{padding:9px 14px;font-size:9.5px;color:#5f7796;border-top:1px solid var(--line-soft)}
+
+/* ---------- reels mode ---------- */
+body.reels #topbar,body.reels #leftPanel,body.reels #rightPanel,body.reels #exploreBtn,
+body.reels #teleportCard,body.reels #mobileAnchor,body.reels .vignette{display:none !important}
+body.reels{background:#02040a}
+body.reels #globeWrap{inset:auto;left:50%;top:50%;width:min(46.2vh,88vw);height:min(82.1vh,156.4vw);
+  transform:translate(-50%,-50%);border-radius:22px;overflow:hidden;border:1px solid rgba(120,220,255,.28);
+  box-shadow:0 0 90px rgba(50,160,255,.22),0 0 0 9999px rgba(2,4,10,.92);z-index:5}
+body.reels #globe{border-radius:22px;overflow:hidden}
+body.reels .grain{opacity:.03}
+#reelsUI{position:absolute;inset:0;z-index:6;pointer-events:none;display:none;border-radius:22px;overflow:hidden}
+body.reels #reelsUI{display:block}
+.r-safe-top{position:absolute;left:0;right:0;top:0;height:14%;background:linear-gradient(180deg,rgba(2,4,10,.72),transparent)}
+.r-safe-bot{position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(0deg,rgba(2,4,10,.85),transparent)}
+.r-guides{position:absolute;inset:0;display:none;pointer-events:none}
+body.guides .r-guides{display:block}
+.r-guides .z{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.35)}
+.r-guides .z.top{top:14%}
+.r-guides .z.bot{bottom:24%}
+.r-guides .z .lab{position:absolute;right:8px;top:-16px;font-size:8px;color:rgba(255,255,255,.55);letter-spacing:.1em}
+.r-top{position:absolute;top:15%;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+.r-live{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.16em;color:#ffd9e5}
+.r-live i{width:6px;height:6px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 10px #ff4d6d;animation:pulse 1.4s infinite}
+.r-city{position:absolute;left:16px;right:16px;bottom:20%;text-align:left}
+.r-city .rn{font-size:26px;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 20px rgba(0,0,0,.8)}
+.r-city .rt{font-family:var(--num);font-size:58px;font-weight:700;line-height:.95;letter-spacing:-.04em;
+  text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.r-city .rc{font-size:12px;color:#d6e9ff;margin-top:2px}
+.r-chips{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.r-chips span{font-size:9.5px;font-weight:700;padding:3px 7px;border-radius:20px;background:rgba(4,12,22,.62);
+  border:1px solid rgba(140,220,255,.3);color:#cfeeff}
+.r-foot{position:absolute;left:16px;right:16px;bottom:9%;display:flex;justify-content:space-between;align-items:flex-end;font-size:9px;color:rgba(220,238,255,.62)}
+.r-foot b{font-weight:800;letter-spacing:.1em;font-size:10px;color:rgba(235,248,255,.9)}
+#reelsExit{position:fixed;top:14px;right:14px;z-index:45;height:32px;padding:0 12px;border-radius:10px;font-size:11px;font-weight:800;
+  color:#dff4ff;background:rgba(10,20,34,.86);border:1px solid rgba(120,220,255,.35);display:none}
+body.reels #reelsExit{display:block}
+#reelsBar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:45;display:none;gap:6px;align-items:center}
+body.reels #reelsBar{display:flex}
+#reelsBar .btn{height:30px;font-size:11px;padding:0 11px}
+#reelsHint{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:44;font-size:10px;color:#7f96b6;
+  display:none;transition:opacity .6s}
+body.reels #reelsHint{display:block}
+
+/* ---------- reward modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(2,4,10,.78);backdrop-filter:blur(10px);padding:16px}
+.modal-card{width:min(400px,100%);border-radius:24px;padding:18px;position:relative;
+  background:linear-gradient(170deg,rgba(20,28,48,.98),rgba(8,12,22,.99));
+  border:1px solid rgba(140,190,255,.22);box-shadow:0 40px 90px rgba(0,0,0,.7);animation:pop .35s cubic-bezier(.2,.9,.25,1.15)}
+.rw-top{display:flex;align-items:center;justify-content:space-between}
+.rw-badge{font-size:8.5px;letter-spacing:.16em;font-weight:900;color:#ffd79b;border:1px solid rgba(255,196,107,.35);
+  background:rgba(255,196,107,.1);padding:3px 7px;border-radius:6px}
+#rwClose{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.06);color:#a9b9d4;font-size:12px;display:grid;place-items:center}
+.rw-icon{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:26px;margin:14px auto 10px;
+  background:radial-gradient(circle at 30% 25%,rgba(63,224,255,.25),rgba(139,123,255,.12));border:1px solid rgba(120,220,255,.3);
+  box-shadow:0 0 30px rgba(70,190,255,.18)}
+.modal-card h2{margin:0;text-align:center;font-size:18px;font-weight:900;letter-spacing:-.01em}
+.modal-card .rw-desc{margin:7px 0 14px;text-align:center;font-size:11.5px;color:#9fb4d2;line-height:1.5}
+.rw-stage{position:relative;height:150px;border-radius:16px;overflow:hidden;border:1px solid rgba(140,200,255,.16);
+  background:linear-gradient(135deg,#0b1526,#101c33 60%,#0a1220);display:grid;place-items:center}
+.rw-shimmer{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(120,200,255,.09) 48%,transparent 62%);
+  animation:shimmer 2.6s linear infinite}
+@keyframes shimmer{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+.rw-count{position:relative;display:grid;place-items:center}
+.rw-count svg{transform:rotate(-90deg)}
+.rw-count .num{position:absolute;font-family:var(--num);font-size:30px;font-weight:800;color:#dff4ff}
+.rw-stage-label{position:absolute;bottom:9px;left:0;right:0;text-align:center;font-size:9px;color:#6d86a6;letter-spacing:.06em}
+.rw-bar{height:5px;border-radius:5px;background:rgba(120,190,255,.12);margin:12px 0 12px;overflow:hidden}
+.rw-bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#3fe0ff,#8b7bff);transition:width .2s linear}
+.modal-card .rw-cta{width:100%;height:42px;border-radius:13px;font-size:13.5px;font-weight:900;
+  background:linear-gradient(135deg,#5ce6ff,#7f8dff);color:#04121b;box-shadow:0 10px 26px rgba(70,190,255,.28)}
+.modal-card .rw-cta:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.rw-note{margin:10px 0 0;font-size:9px;color:#5f7796;text-align:center;line-height:1.45}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,10px);z-index:70;padding:9px 15px;border-radius:11px;
+  background:rgba(10,20,34,.95);border:1px solid rgba(120,220,255,.3);color:#dff4ff;font-size:12px;font-weight:600;
+  box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.28s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- loading / skeleton ---------- */
+.skel{position:relative;overflow:hidden;background:rgba(120,190,255,.07);border-radius:6px;color:transparent !important}
+.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,rgba(160,220,255,.14),transparent);
+  animation:shimmer 1.3s linear infinite}
+#loadingBadge{position:fixed;left:50%;top:120px;transform:translateX(-50%);z-index:19;font-size:10.5px;color:#9fd8ff;
+  background:rgba(8,18,32,.9);border:1px solid rgba(63,224,255,.3);padding:5px 12px;border-radius:20px;display:none}
+
+/* ---------- responsive ---------- */
+@media(max-width:1180px){
+  #leftPanel{width:318px}
+  #rightPanel{width:288px}
+  #teleportCard{left:350px;width:300px}
+}
+@media(max-width:980px){
+  .ad-top{display:none}
+  #nav{height:auto;min-height:54px;flex-wrap:wrap;padding:8px 10px;row-gap:6px}
+  .brand-txt small{display:none}
+  .chips{order:5;flex-basis:100%;}
+  .searchbox{flex:1 1 140px}
+  .nav-right .icon-btn span.txt{display:none}
+  #topbar{position:fixed}
+  #leftPanel{left:8px;right:8px;top:auto;bottom:66px;width:auto;max-height:42vh;border-radius:20px 20px 0 0}
+  #rightPanel{display:none}
+  #teleportCard{left:8px;right:8px;bottom:calc(42vh + 76px);width:auto}
+  .card{padding:12px}
+  .temp{font-size:54px}
+  #exploreBtn{display:flex;right:10px;top:auto;bottom:calc(42vh + 64px);height:34px;font-size:11.5px;padding:0 11px}
+  .explore-inline{display:none}
+  .ad-anchor{display:flex}
+  #reelsBar{bottom:58px}
+}
+@media(max-width:640px){
+  .brand-txt b{font-size:12.5px;letter-spacing:.08em}
+  #ticker{font-size:10px;height:26px}
+  .temp{font-size:46px}
+  .idx-grid{grid-template-columns:1fr 1fr}
+  .idx .v{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 3D globe stage ============ -->
+<div id="globeWrap">
+  <div id="globe"></div>
+
+  <!-- 9:16 Reels studio overlay (inside the frame) -->
+  <div id="reelsUI">
+    <div class="r-safe-top"></div>
+    <div class="r-safe-bot"></div>
+    <div class="r-guides">
+      <div class="z top"><span class="lab">SAFE TOP</span></div>
+      <div class="z bot"><span class="lab">SAFE BOTTOM</span></div>
+    </div>
+    <div class="r-top">
+      <div class="r-live"><i></i> LIVE EARTH</div>
+      <div style="font-size:9px;letter-spacing:.12em;color:rgba(220,240,255,.65)" id="rDate">2026.12.08</div>
+    </div>
+    <div class="r-city">
+      <div class="rn" id="rName">서울</div>
+      <div class="rt" id="rTemp">7.6°</div>
+      <div class="rc" id="rCond">구름 조금 · 체감 5.1°</div>
+      <div class="r-chips" id="rChips"></div>
+    </div>
+    <div class="r-foot">
+      <div><b>EARTH·LIVE KOREA</b><br/>Open-Meteo · USGS · NASA</div>
+      <div style="text-align:right" id="rTime">23:46 KST</div>
+    </div>
+  </div>
+</div>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<!-- ============ top bar ============ -->
+<div id="topbar">
+  <div id="ticker">
+    <span class="live-badge"><i></i>LIVE</span>
+    <div class="ticker-mask"><div class="ticker-track" id="tickerTrack"></div></div>
+    <span class="ticker-clock" id="tickerClock">--:--:--</span>
+  </div>
+
+  <div id="nav">
+    <div class="brand">
+      <div class="brand-mark">🌍</div>
+      <div class="brand-txt">
+        <b>EARTH<span>LIVE</span></b>
+        <small data-i18n="brand_sub">실시간 지구 관제 · KOREA</small>
+      </div>
+    </div>
+
+    <div class="searchbox">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" data-i18n-ph="search_ph" placeholder="도시 검색 — 여수, 도쿄, Reykjavik" />
+      <span class="spin" id="searchSpin"></span>
+      <div id="searchResults" class="hidden"></div>
+    </div>
+
+    <div class="chips" id="cityChips"></div>
+
+    <div class="nav-right">
+      <div class="lang" role="group" aria-label="language">
+        <button data-lang="ko" class="on">KO</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <button class="icon-btn gold" id="teleportBtn" title="Random teleport">🎲 <span class="txt" data-i18n="teleport">어디로든 문</span></button>
+      <button class="icon-btn accent" id="reelsBtn" title="9:16 view">📱 <span class="txt">9:16</span></button>
+    </div>
+  </div>
+
+  <!-- AdSense Slot: Top Leaderboard (responsive) -->
+  <!-- PRODUCTION:
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+       data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  -->
+  <div class="ad-slot ad-top" aria-hidden="true">
+    <span class="ad-tag">AD</span>
+    <span class="ad-main" data-i18n="ad_top">광고 영역 · 970×90 / 반응형</span>
+    <span class="ad-sub" data-i18n="ad_sub">Google AdSense 슬롯 (승인 후 자동 표시)</span>
+  </div>
+</div>
+
+<div id="loadingBadge">⏳ <span data-i18n="loading">실시간 데이터 불러오는 중…</span></div>
+
+<!-- ============ left panel ============ -->
+<aside id="leftPanel" class="panel">
+
+  <section class="card now">
+    <div class="now-top">
+      <div>
+        <div class="place-name"><span id="placeFlag" class="flag">🇰🇷</span><span id="placeName">서울</span></div>
+        <div class="place-region" id="placeRegion">대한민국 · 서울특별시</div>
+      </div>
+      <div class="cond-big" id="condIcon">☁️</div>
+    </div>
+    <div class="temp-row">
+      <div class="temp"><span id="tempNow">--</span><small>°C</small></div>
+      <div class="temp-meta">
+        <div><span data-i18n="feels">체감</span> <b id="feelsNow">--</b></div>
+        <div><span data-i18n="local_time">현지 시각</span> <b id="localTime">--:--</b></div>
+      </div>
+    </div>
+    <div class="cond-label"><span id="condLabel">—</span><span id="hourBadge"></span></div>
+    <div class="mini-grid">
+      <div><span data-i18n="wind">바람</span><b id="windNow">--</b></div>
+      <div><span data-i18n="humidity">습도</span><b id="humNow">--</b></div>
+      <div><span data-i18n="dust">미세먼지 PM2.5</span><b id="pmNow">--</b></div>
+      <div><span data-i18n="pop">강수확률</span><b id="popNow">--</b></div>
+    </div>
+    <div class="updated"><span id="updatedAt">—</span><span id="srcBadge">Open-Meteo</span></div>
+  </section>
+
+  <section class="card">
+    <h3>🧭 <span data-i18n="indices">생활 지수</span><span class="tag" id="idxTag">지금 기준</span></h3>
+    <div class="idx-grid" id="idxGrid"></div>
+  </section>
+
+  <section class="card">
+    <div class="tl-head">
+      <b data-i18n="timeline">48시간 타임라인</b>
+      <span class="when" id="tlWhen">지금</span>
+    </div>
+    <canvas id="chart"></canvas>
+    <input type="range" id="tlSlider" min="0" max="47" step="1" value="0" aria-label="48 hour timeline" />
+    <div class="tl-scale"><span>+0h</span><span>+12h</span><span>+24h</span><span>+36h</span><span>+48h</span></div>
+    <div class="tl-actions">
+      <button class="btn primary" id="playBtn">▶ <span data-i18n="play">재생</span></button>
+      <button class="btn" id="shotBtn">📸 <span data-i18n="shot">4K 스샷</span></button>
+    </div>
+  </section>
+
+  <!-- AdSense Slot: Left Sidebar (responsive display) -->
+  <div class="ad-slot ad-side" aria-hidden="true">
+    <span class="ad-tag">AD</span>
+    <span class="ad-main" data-i18n="ad_side">광고 영역 · 300×250</span>
+    <span class="ad-sub" data-i18n="ad_sub2">본문과 구분된 고정 슬롯</span>
+  </div>
+
+  <a class="aff-mobile" href="https://litt.ly/gigs123" target="_blank" rel="sponsored noopener">
+    ☔ <span data-i18n="aff_mobile">비·추위·미세먼지 맞춤 생활템 모아보기</span> →
+  </a>
+
+  <div style="text-align:center;font-size:9.5px;color:#55708f;line-height:1.5;padding:0 6px 4px">
+    <span data-i18n="foot_src">데이터 Open-Meteo (CC BY 4.0) · USGS · WhereTheISS.at · NASA</span><br/>
+    <span data-i18n="foot_dis">프로토타입 · 실제 서비스 전 애드센스 정책·데이터 약관 확인 필요</span>
+  </div>
+</aside>
+
+<!-- ============ right panel ============ -->
+<aside id="rightPanel" class="panel">
+
+  <section class="card">
+    <h3>🧩 <span data-i18n="layers">레이어</span></h3>
+    <div class="layer-row"><span class="lbl"><i>🌋</i><span data-i18n="l_quakes">실시간 지진</span></span><button class="sw on" data-layer="quakes" aria-label="earthquakes"></button></div>
+    <div class="layer-row"><span class="lbl"><i>🛰️</i><span data-i18n="l_iss">ISS 궤도</span></span><button class="sw on" data-layer="iss" aria-label="iss"></button></div>
+    <div class="layer-row"><span class="lbl"><i>🌬️</i><span data-i18n="l_arcs">바람·항로 아크</span></span><button class="sw on" data-layer="arcs" aria-label="arcs"></button></div>
+    <div class="layer-row"><span class="lbl"><i>🏙️</i><span data-i18n="l_cities">도시 온도 핀</span></span><button class="sw on" data-layer="cities" aria-label="cities"></button></div>
+    <div class="layer-row"><span class="lbl"><i>🔄</i><span data-i18n="l_rotate">자동 회전</span></span><button class="sw on" data-layer="rotate" aria-label="auto rotate"></button></div>
+  </section>
+
+  <section class="card">
+    <h3>🌋 <span data-i18n="quakes">실시간 지진</span><span class="tag"><b id="eqCount">—</b> <span data-i18n="per24">건 / 24h</span></span></h3>
+    <div class="quake-list" id="quakeList"></div>
+    <div class="legend" style="margin-top:9px">
+      <span><i style="background:#ff5b5b"></i>M6+</span>
+      <span><i style="background:#ffb454"></i>M5</span>
+      <span><i style="background:#ffe066"></i>M4</span>
+      <span><i style="background:#63d2ff"></i>M&lt;4</span>
+    </div>
+  </section>
+
+  <section class="card aff" id="affCard">
+    <div class="aff-head">
+      <span class="pill-tag" data-i18n="affiliate">날씨 맞춤 추천</span>
+      <span class="aff-sub" data-i18n="aff_sub">오늘 조건 자동 매칭</span>
+    </div>
+    <div class="aff-body">
+      <div class="aff-ico" id="affIcon">☔</div>
+      <div>
+        <div class="aff-title" id="affTitle">비 오는 날 준비물</div>
+        <div class="aff-reason" id="affReason">—</div>
+      </div>
+    </div>
+    <a class="btn-aff" id="affCta" href="https://litt.ly/gigs123" target="_blank" rel="sponsored noopener">리틀리에서 모아보기 →</a>
+    <div class="aff-dis" data-i18n="aff_dis">제휴·광고 링크가 포함되어 있어요. 가격·재고는 판매처 기준입니다.</div>
+  </section>
+
+  <div class="moyo">
+    <span class="mi">📱</span>
+    <div><b data-i18n="moyo_t">알뜰폰 요금제 비교</b><span data-i18n="moyo_s">모요 친구초대 코드 HEVNATX7</span></div>
+    <a href="https://moyoplan.com/plans/themes/weekly-top-20?code=HEVNATX7" target="_blank" rel="sponsored noopener">보기</a>
+  </div>
+
+
+  <button id="exploreBtn2" class="explore-inline">🧭 <span data-i18n="exp_t_short">지구 탐험 허브</span> <b>10</b></button>
+
+  <!-- AdSense Slot: Right Sidebar 300x250 -->
+  <div class="ad-slot ad-side" aria-hidden="true">
+    <span class="ad-tag">AD</span>
+    <span class="ad-main" data-i18n="ad_side">광고 영역 · 300×250</span>
+    <span class="ad-sub" data-i18n="ad_sub2">본문과 구분된 고정 슬롯</span>
+  </div>
+  <section class="card">
+    <h3>🛰️ <span data-i18n="iss">국제우주정거장</span><span class="tag" id="issUpdated">—</span></h3>
+    <div class="iss-grid">
+      <div><span data-i18n="lat">위도</span><b id="issLat">—</b></div>
+      <div><span data-i18n="lon">경도</span><b id="issLon">—</b></div>
+      <div><span data-i18n="alt">고도</span><b id="issAlt">—</b></div>
+      <div><span data-i18n="speed">속도</span><b id="issVel">—</b></div>
+    </div>
+    <div style="font-size:9.5px;color:#5f7796;margin-top:8px" data-i18n="iss_note">WhereTheISS.at · 10초마다 갱신</div>
+  </section>
+
+
+</aside>
+
+<!-- AdSense Slot: Mobile Bottom Anchor 320x50 -->
+<div class="ad-slot ad-anchor" id="mobileAnchor" aria-hidden="true">
+  <span class="ad-tag">AD</span>
+  <span class="ad-main" data-i18n="ad_anchor">모바일 하단 고정 광고 · 320×50</span>
+</div>
+
+<!-- ============ teleport card ============ -->
+<div id="teleportCard" class="hidden" role="status">
+  <button class="tclose" id="tpClose" aria-label="close">✕</button>
+  <div class="tk">🎲 <span data-i18n="tp_k">어디로든 문 · RANDOM TELEPORT</span></div>
+  <div class="tplace"><span id="tpName">—</span><small id="tpCountry"></small></div>
+  <div class="tmain"><span class="tt" id="tpTemp">—</span><span class="tm" id="tpTime">—</span></div>
+  <div class="tcond" id="tpCond">—</div>
+  <div class="trow">
+    <button class="btn primary" id="tpGo" data-i18n="tp_go">이 도시 예보 보기</button>
+    <button class="btn ghost" id="tpAgain">🎲 <span data-i18n="tp_again">다시</span></button>
+  </div>
+</div>
+
+<!-- ============ explore drawer ============ -->
+<button id="exploreBtn">🧭 <span data-i18n="explore">지구 탐험</span></button>
+<div id="exploreDrawer" class="hidden">
+  <header>
+    <b data-i18n="exp_t">🧭 지구 탐험 허브</b>
+    <p data-i18n="exp_s">0원·로그인 없는 라이브 사이트만 모았어요. 새 탭에서 열립니다.</p>
+  </header>
+  <ul id="exploreList"></ul>
+  <footer data-i18n="exp_f">제휴 아님 · 각 사이트의 이용약관을 따릅니다</footer>
+</div>
+
+<!-- ============ reels chrome ============ -->
+<button id="reelsExit">✕ EXIT</button>
+<div id="reelsBar">
+  <button class="btn ghost" id="reelsGuideBtn">▦ <span data-i18n="safe_zone">안전영역</span></button>
+  <button class="btn primary" id="reelsShotBtn">📸 <span data-i18n="reels_shot">릴스 스샷</span></button>
+</div>
+<div id="reelsHint" data-i18n="reels_hint">화면 녹화로 1080×1920 저장 · 스샷 버튼은 4K 포스터</div>
+
+<!-- ============ rewarded modal ============ -->
+<div id="rewardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rwTitle">
+  <div class="modal-card">
+    <div class="rw-top">
+      <span class="rw-badge">SPONSOR</span>
+      <button id="rwClose" aria-label="close">✕</button>
+    </div>
+    <div class="rw-icon" id="rwIcon">📸</div>
+    <h2 id="rwTitle">고급 기능 잠금 해제</h2>
+    <p class="rw-desc" id="rwDesc">15초 스폰서 광고를 보면 이번 세션 동안 무료로 사용할 수 있어요.</p>
+    <div class="rw-stage">
+      <div class="rw-shimmer"></div>
+      <div class="rw-count">
+        <svg width="86" height="86" viewBox="0 0 86 86">
+          <circle cx="43" cy="43" r="38" fill="none" stroke="rgba(120,190,255,.14)" stroke-width="4"/>
+          <circle id="rwRing" cx="43" cy="43" r="38" fill="none" stroke="#3fe0ff" stroke-width="4"
+                  stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="238.8"/>
+        </svg>
+        <span class="num" id="rwSec">5</span>
+      </div>
+      <div class="rw-stage-label" data-i18n="rw_stage">스폰서 영상 자리 · 프로토타입 5초</div>
+    </div>
+    <div class="rw-bar"><i id="rwBar"></i></div>
+    <button class="rw-cta" id="rwCta" disabled>광고 보는 중…</button>
+    <!-- PRODUCTION NOTE: replace this 5s timer with the AdSense Rewarded / sponsor video
+         completion event (15s). Unlock only on the "reward granted" callback. -->
+    <p class="rw-note" data-i18n="rw_note">프로토타입 5초 카운트다운 · 실제 서비스에서는 15초 보상형 광고로 교체</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- globe.gl (pinned) + CDN fallback -->
+<script src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+<script>
+if (!window.Globe) {
+  document.write('<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"><\/script>');
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     0. Diagnostics — surfaced in the page footer / console for QA
+     ===================================================================== */
+  const DIAG = { errors: [], started: Date.now(), lastShot: null, globeReady: false };
+  window.__earthLive = DIAG;
+  window.addEventListener('error', (e) => {
+    DIAG.errors.push(String(e.message || e.error || 'error'));
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    DIAG.errors.push('promise: ' + String((e.reason && e.reason.message) || e.reason));
+  });
+
+  /* =====================================================================
+     1. i18n
+     ===================================================================== */
+  const S = {
+    ko: {
+      brand_sub: '실시간 지구 관제 · KOREA',
+      search_ph: '도시 검색 — 여수, 도쿄, Reykjavik',
+      teleport: '어디로든 문',
+      loading: '실시간 데이터 불러오는 중…',
+      ad_top: '광고 영역 · 970×90 / 반응형',
+      ad_sub: 'Google AdSense 슬롯 (승인 후 자동 표시)',
+      ad_side: '광고 영역 · 300×250',
+      ad_sub2: '본문과 구분된 고정 슬롯',
+      ad_anchor: '모바일 하단 고정 광고 · 320×50',
+      indices: '생활 지수',
+      timeline: '48시간 타임라인',
+      play: '재생',
+      shot: '4K 스샷',
+      layers: '레이어',
+      l_quakes: '실시간 지진',
+      l_iss: 'ISS 궤도',
+      l_arcs: '바람·항로 아크',
+      l_cities: '도시 온도 핀',
+      l_rotate: '자동 회전',
+      quakes: '실시간 지진',
+      per24: '건 / 24h',
+      iss: '국제우주정거장',
+      lat: '위도', lon: '경도', alt: '고도', speed: '속도',
+      iss_note: 'WhereTheISS.at · 10초마다 갱신',
+      affiliate: '날씨 맞춤 추천',
+      aff_sub: '오늘 조건 자동 매칭',
+      aff_dis: '제휴·광고 링크가 포함되어 있어요. 가격·재고는 판매처 기준입니다.',
+      aff_mobile: '비·추위·미세먼지 맞춤 생활템 모아보기',
+      moyo_t: '알뜰폰 요금제 비교',
+      moyo_s: '모요 친구초대 코드 HEVNATX7',
+      explore: '지구 탐험',
+      exp_t: '🧭 지구 탐험 허브',
+      exp_t_short: '지구 탐험 허브',
+      exp_s: '0원·로그인 없는 라이브 사이트만 모았어요. 새 탭에서 열립니다.',
+      exp_f: '제휴 아님 · 각 사이트의 이용약관을 따릅니다',
+      tp_k: '어디로든 문 · RANDOM TELEPORT',
+      tp_go: '이 도시 예보 보기',
+      tp_again: '다시',
+      safe_zone: '안전영역',
+      reels_shot: '릴스 스샷',
+      reels_hint: '화면 녹화로 1080×1920 저장 · 스샷 버튼은 4K 포스터',
+      rw_stage: '스폰서 영상 자리 · 프로토타입 5초',
+      rw_note: '프로토타입 5초 카운트다운 · 실제 서비스에서는 15초 보상형 광고로 교체',
+      feels: '체감', local_time: '현지 시각', wind: '바람', humidity: '습도',
+      dust: '미세먼지 PM2.5', pop: '강수확률',
+      foot_src: '데이터 Open-Meteo (CC BY 4.0) · USGS · WhereTheISS.at · NASA',
+      foot_dis: '프로토타입 · 실제 서비스 전 애드센스 정책·데이터 약관 확인 필요',
+      now: '지금', sample: '샘플 데이터', live: '실시간',
+      outfit: '옷차림', umbrella: '우산', carwash: '세차', sunset: '노을·별',
+      // dynamic
+      need_umbrella: '우산 챙기세요', maybe_umbrella: '작은 우산이 좋아요', no_umbrella: '우산 필요 없어요',
+      wash_good: '세차 좋아요', wash_soso: '세차 보통', wash_bad: '세차 미루세요',
+      sun_great: '환상적', sun_good: '좋아요', sun_soso: '보통', sun_bad: '아쉬워요',
+      star_great: '은하수 기대', star_good: '별 보기 좋아요', star_soso: '구름 사이로', star_bad: '별 보기 어려워요',
+      pm_good: '좋음', pm_mod: '보통', pm_bad: '나쁨', pm_vbad: '매우 나쁨',
+      updated: '업데이트', forecast: '예보', sample_on: '네트워크 지연 — 샘플 값으로 표시 중',
+      shot_ok: '4K 포스터를 저장했어요', shot_fail: '스샷을 만들지 못했어요',
+      unlocked: '잠금 해제 완료', unlock_shot: '고화질 지구본 스샷', unlock_play: '48시간 예보 재생',
+      unlock_reels: '9:16 릴스 뷰', rw_wait: '광고 보는 중…', rw_cta: '지금 사용하기',
+      eq_none: '지진 데이터를 불러오지 못했어요', iss_loading: 'ISS 위치 확인 중…',
+      search_empty: '검색 결과 없음', search_fail: '검색 실패 — 잠시 후 다시',
+      tp_loading: '다른 하늘로 이동 중…', tp_fail: '그곳 날씨를 못 받았어요',
+      teleport_done: '무작위 도시로 이동했어요',
+      idx_now: '지금 기준', idx_hour: '+{h}시간 기준',
+      play_locked: '재생은 광고 후 무료', shot_locked: '스샷은 광고 후 무료',
+      ad_note: '광고로 잠금 해제'
+    },
+    en: {
+      brand_sub: 'LIVE EARTH CONSOLE · KOREA',
+      search_ph: 'Search a city — Yeosu, Tokyo, Reykjavik',
+      teleport: 'Anywhere door',
+      loading: 'Loading live data…',
+      ad_top: 'Ad space · 970×90 / responsive',
+      ad_sub: 'Google AdSense slot (auto after approval)',
+      ad_side: 'Ad space · 300×250',
+      ad_sub2: 'Fixed slot, separated from content',
+      ad_anchor: 'Mobile anchor ad · 320×50',
+      indices: 'Life indices',
+      timeline: '48-hour timeline',
+      play: 'Play',
+      shot: '4K shot',
+      layers: 'Layers',
+      l_quakes: 'Live earthquakes',
+      l_iss: 'ISS orbit',
+      l_arcs: 'Wind & routes',
+      l_cities: 'City temp pins',
+      l_rotate: 'Auto rotate',
+      quakes: 'Live earthquakes',
+      per24: '/ 24h',
+      iss: 'Space station',
+      lat: 'Lat', lon: 'Lon', alt: 'Alt', speed: 'Speed',
+      iss_note: 'WhereTheISS.at · refreshed every 10s',
+      affiliate: 'Weather-matched picks',
+      aff_sub: 'Auto-matched to today',
+      aff_dis: 'Includes affiliate/ad links. Prices and stock follow the seller.',
+      aff_mobile: 'Seasonal picks for rain, cold and dust',
+      moyo_t: 'Budget phone plan compare',
+      moyo_s: 'Moyo referral code HEVNATX7',
+      explore: 'Explore',
+      exp_t: '🧭 Earth explore hub',
+      exp_t_short: 'Earth explore hub',
+      exp_s: 'Free, no-login live sites. Opens in a new tab.',
+      exp_f: 'Not affiliate · each site’s terms apply',
+      tp_k: 'RANDOM TELEPORT',
+      tp_go: 'See this city’s forecast',
+      tp_again: 'Again',
+      safe_zone: 'Safe zone',
+      reels_shot: 'Reels shot',
+      reels_hint: 'Record the frame at 1080×1920 · shot button saves a 4K poster',
+      rw_stage: 'Sponsor video area · 5s prototype',
+      rw_note: '5s countdown in this prototype · swap for a 15s rewarded ad in production',
+      feels: 'Feels', local_time: 'Local time', wind: 'Wind', humidity: 'Humidity',
+      dust: 'PM2.5', pop: 'Rain chance',
+      foot_src: 'Data: Open-Meteo (CC BY 4.0) · USGS · WhereTheISS.at · NASA',
+      foot_dis: 'Prototype · verify AdSense policy and data terms before launch',
+      now: 'Now', sample: 'Sample data', live: 'Live',
+      outfit: 'Outfit', umbrella: 'Umbrella', carwash: 'Car wash', sunset: 'Sunset · stars',
+      need_umbrella: 'Bring an umbrella', maybe_umbrella: 'A small umbrella helps', no_umbrella: 'No umbrella needed',
+      wash_good: 'Great day to wash', wash_soso: 'So-so for washing', wash_bad: 'Skip the car wash',
+      sun_great: 'Stunning', sun_good: 'Good', sun_soso: 'Average', sun_bad: 'Meh',
+      star_great: 'Milky Way vibes', star_good: 'Good for stars', star_soso: 'Between clouds', star_bad: 'Cloudy night',
+      pm_good: 'Good', pm_mod: 'Moderate', pm_bad: 'Bad', pm_vbad: 'Very bad',
+      updated: 'Updated', forecast: 'Forecast', sample_on: 'Network lag — showing sample values',
+      shot_ok: 'Saved your 4K poster', shot_fail: 'Could not create the shot',
+      unlocked: 'Unlocked', unlock_shot: 'High-res globe shot', unlock_play: '48h forecast playback',
+      unlock_reels: '9:16 reels view', rw_wait: 'Watching…', rw_cta: 'Use it now',
+      eq_none: 'Could not load earthquake data', iss_loading: 'Locating the ISS…',
+      search_empty: 'No results', search_fail: 'Search failed — try again',
+      tp_loading: 'Jumping to another sky…', tp_fail: 'Could not load that weather',
+      teleport_done: 'Jumped to a random city',
+      idx_now: 'as of now', idx_hour: '+{h}h',
+      play_locked: 'Play is free after an ad', shot_locked: 'Shot is free after an ad',
+      ad_note: 'Unlock with an ad'
+    }
+  };
+  let LANG = 'ko';
+  try { LANG = localStorage.getItem('el.lang') || 'ko'; } catch (e) {}
+  const t = (k) => (S[LANG] && S[LANG][k]) || S.ko[k] || k;
+  const isKo = () => LANG === 'ko';
+
+  /* =====================================================================
+     2. Static data
+     ===================================================================== */
+  const CITIES = [
+    { id: 'seoul',     ko: '서울', en: 'Seoul',     lat: 37.5665, lon: 126.9780, cc: 'KR', regionKo: '대한민국 · 서울특별시', regionEn: 'South Korea · Seoul' },
+    { id: 'yeosu',     ko: '여수', en: 'Yeosu',     lat: 34.7604, lon: 127.6622, cc: 'KR', regionKo: '대한민국 · 전라남도 여수시', regionEn: 'South Korea · Yeosu' },
+    { id: 'busan',     ko: '부산', en: 'Busan',     lat: 35.1796, lon: 129.0756, cc: 'KR', regionKo: '대한민국 · 부산광역시', regionEn: 'South Korea · Busan' },
+    { id: 'jeju',      ko: '제주', en: 'Jeju',      lat: 33.4996, lon: 126.5312, cc: 'KR', regionKo: '대한민국 · 제주특별자치도', regionEn: 'South Korea · Jeju' },
+    { id: 'incheon',   ko: '인천', en: 'Incheon',   lat: 37.4563, lon: 126.7052, cc: 'KR', regionKo: '대한민국 · 인천광역시', regionEn: 'South Korea · Incheon' },
+    { id: 'daegu',     ko: '대구', en: 'Daegu',     lat: 35.8714, lon: 128.6014, cc: 'KR', regionKo: '대한민국 · 대구광역시', regionEn: 'South Korea · Daegu' },
+    { id: 'gangneung', ko: '강릉', en: 'Gangneung', lat: 37.7519, lon: 128.8761, cc: 'KR', regionKo: '대한민국 · 강원도 강릉시', regionEn: 'South Korea · Gangneung' },
+    { id: 'daejeon',   ko: '대전', en: 'Daejeon',   lat: 36.3504, lon: 127.3845, cc: 'KR', regionKo: '대한민국 · 대전광역시', regionEn: 'South Korea · Daejeon' }
+  ];
+
+  const PLACES = [
+    { ko: '레이캬비크', en: 'Reykjavík', countryKo: '아이슬란드', countryEn: 'Iceland', lat: 64.1466, lon: -21.9426, cc: 'IS', vibeKo: '오로라와 검은 모래 해변', vibeEn: 'Aurora and black-sand beaches' },
+    { ko: '카이로', en: 'Cairo', countryKo: '이집트', countryEn: 'Egypt', lat: 30.0444, lon: 31.2357, cc: 'EG', vibeKo: '피라미드 위 사막의 하늘', vibeEn: 'Desert sky over the pyramids' },
+    { ko: '마추픽추', en: 'Machu Picchu', countryKo: '페루', countryEn: 'Peru', lat: -13.1631, lon: -72.5450, cc: 'PE', vibeKo: '안데스 구름 위의 유적', vibeEn: 'Ruins above the Andes clouds' },
+    { ko: '산토리니', en: 'Santorini', countryKo: '그리스', countryEn: 'Greece', lat: 36.3932, lon: 25.4615, cc: 'GR', vibeKo: '에게해 노을 명소', vibeEn: 'Aegean sunset spot' },
+    { ko: '여수', en: 'Yeosu', countryKo: '대한민국', countryEn: 'South Korea', lat: 34.7604, lon: 127.6622, cc: 'KR', vibeKo: '밤바다와 돌산대교', vibeEn: 'Night sea and Dolsan bridge' },
+    { ko: '도쿄', en: 'Tokyo', countryKo: '일본', countryEn: 'Japan', lat: 35.6762, lon: 139.6503, cc: 'JP', vibeKo: '네온과 벚꽃의 도시', vibeEn: 'Neon and cherry blossoms' },
+    { ko: '뉴욕', en: 'New York', countryKo: '미국', countryEn: 'USA', lat: 40.7128, lon: -74.0060, cc: 'US', vibeKo: '센트럴파크의 계절', vibeEn: 'Seasons in Central Park' },
+    { ko: '인터라켄', en: 'Interlaken', countryKo: '스위스', countryEn: 'Switzerland', lat: 46.6863, lon: 7.8632, cc: 'CH', vibeKo: '알프스 두 호수 사이', vibeEn: 'Between two Alpine lakes' },
+    { ko: '케이프타운', en: 'Cape Town', countryKo: '남아프리카공화국', countryEn: 'South Africa', lat: -33.9249, lon: 18.4241, cc: 'ZA', vibeKo: '테이블마운틴과 대서양', vibeEn: 'Table Mountain and the Atlantic' },
+    { ko: '시드니', en: 'Sydney', countryKo: '호주', countryEn: 'Australia', lat: -33.8688, lon: 151.2093, cc: 'AU', vibeKo: '항구와 오페라하우스', vibeEn: 'Harbour and opera house' },
+    { ko: '리우데자네이루', en: 'Rio de Janeiro', countryKo: '브라질', countryEn: 'Brazil', lat: -22.9068, lon: -43.1729, cc: 'BR', vibeKo: '코르코바도와 해변', vibeEn: 'Corcovado and the beaches' },
+    { ko: '호놀룰루', en: 'Honolulu', countryKo: '미국 하와이', countryEn: 'Hawaii, USA', lat: 21.3069, lon: -157.8583, cc: 'US', vibeKo: '와이키키의 파도', vibeEn: 'Waikiki waves' },
+    { ko: '두바이', en: 'Dubai', countryKo: '아랍에미리트', countryEn: 'UAE', lat: 25.2048, lon: 55.2708, cc: 'AE', vibeKo: '사막과 초고층 빌딩', vibeEn: 'Desert and supertalls' },
+    { ko: '트롬쇠', en: 'Tromsø', countryKo: '노르웨이', countryEn: 'Norway', lat: 69.6492, lon: 18.9553, cc: 'NO', vibeKo: '북극권 오로라', vibeEn: 'Arctic aurora' },
+    { ko: '교토', en: 'Kyoto', countryKo: '일본', countryEn: 'Japan', lat: 35.0116, lon: 135.7681, cc: 'JP', vibeKo: '사찰과 단풍', vibeEn: 'Temples and autumn leaves' },
+    { ko: '부에노스아이레스', en: 'Buenos Aires', countryKo: '아르헨티나', countryEn: 'Argentina', lat: -34.6037, lon: -58.3816, cc: 'AR', vibeKo: '탱고와 밤거리', vibeEn: 'Tango and late nights' },
+    { ko: '나이로비', en: 'Nairobi', countryKo: '케냐', countryEn: 'Kenya', lat: -1.2921, lon: 36.8219, cc: 'KE', vibeKo: '사바나의 계절', vibeEn: 'Savanna seasons' },
+    { ko: '오클랜드', en: 'Auckland', countryKo: '뉴질랜드', countryEn: 'New Zealand', lat: -36.8485, lon: 174.7633, cc: 'NZ', vibeKo: '두 바다 사이의 도시', vibeEn: 'City between two seas' }
+  ];
+
+  // Global route network (submarine-cable / flightradar feel)
+  const HUBS = {
+    seoul: [37.56, 126.98], tokyo: [35.68, 139.69], la: [34.05, -118.24], london: [51.51, -0.13],
+    singapore: [1.35, 103.82], sydney: [-33.86, 151.21], nyc: [40.71, -74.01], dubai: [25.20, 55.27],
+    saopaulo: [-23.55, -46.63], cairo: [30.04, 31.24], mumbai: [19.08, 72.88], moscow: [55.76, 37.62],
+    johannesburg: [-26.20, 28.05], honolulu: [21.31, -157.86], vancouver: [49.28, -123.12], lima: [-12.05, -77.04]
+  };
+  const NETWORK = [
+    ['seoul', 'tokyo'], ['tokyo', 'la'], ['la', 'nyc'], ['nyc', 'london'], ['london', 'singapore'],
+    ['singapore', 'seoul'], ['seoul', 'dubai'], ['dubai', 'singapore'], ['singapore', 'sydney'],
+    ['la', 'honolulu'], ['nyc', 'saopaulo'], ['cairo', 'mumbai'], ['mumbai', 'singapore'],
+    ['london', 'moscow']
+  ];
+  const REGIONAL = ['tokyo', 'la', 'singapore', 'sydney', 'dubai', 'vancouver'];
+
+  const EXPLORE = [
+    { ko: '줌 어스', en: 'Zoom Earth', url: 'https://zoom.earth/', descKo: '실시간 위성·레이더 지도', descEn: 'Live satellite & radar map', ico: '🛰️' },
+    { ko: '윈디', en: 'Windy', url: 'https://www.windy.com/', descKo: '바람·비구름·태풍 레이더', descEn: 'Wind, rain and storm radar', ico: '🌬️' },
+    { ko: '어스 널스쿨', en: 'Earth Nullschool', url: 'https://earth.nullschool.net/', descKo: '원조 실시간 바람 지구본', descEn: 'The original wind globe', ico: '🌍' },
+    { ko: 'NASA 아이즈', en: 'NASA Eyes', url: 'https://eyes.nasa.gov/', descKo: '태양계·우주 실시간 궤도', descEn: 'Live solar system orbits', ico: '🪐' },
+    { ko: '닐 펀', en: 'Neal.fun', url: 'https://neal.fun/', descKo: '인터랙티브 장난감 모음', descEn: 'Interactive toys & experiments', ico: '🎲' },
+    { ko: '맵크런치', en: 'MapCrunch', url: 'https://www.mapcrunch.com/', descKo: '세계 무작위 거리뷰 순간이동', descEn: 'Random street-view teleport', ico: '🚪' },
+    { ko: '윈도우 스왑', en: 'WindowSwap', url: 'https://www.windowswap.com/', descKo: '세계 각지의 창밖 풍경', descEn: 'Window views around the world', ico: '🪟' },
+    { ko: '해저 케이블 지도', en: 'Submarine Cable Map', url: 'https://www.submarinecablemap.com/', descKo: '지구를 잇는 인터넷 케이블', descEn: 'Internet cables under the sea', ico: '🌐' },
+    { ko: '플라이트레이더24', en: 'Flightradar24', url: 'https://www.flightradar24.com/', descKo: '지금 하늘의 모든 비행기', descEn: 'Every plane in the sky now', ico: '✈️' },
+    { ko: '스텔라리움', en: 'Stellarium Web', url: 'https://stellarium-web.org/', descKo: '오늘 밤 별자리·행성', descEn: 'Tonight’s stars and planets', ico: '🌌' }
+  ];
+
+  const WMO = {
+    0: ['☀️', '맑음', 'Clear'], 1: ['🌤️', '대체로 맑음', 'Mainly clear'], 2: ['⛅', '구름 조금', 'Partly cloudy'],
+    3: ['☁️', '흐림', 'Overcast'], 45: ['🌫️', '안개', 'Fog'], 48: ['🌫️', '착빙 안개', 'Rime fog'],
+    51: ['🌦️', '약한 이슬비', 'Light drizzle'], 53: ['🌦️', '이슬비', 'Drizzle'], 55: ['🌧️', '강한 이슬비', 'Dense drizzle'],
+    56: ['🌧️', '어는 이슬비', 'Freezing drizzle'], 57: ['🌧️', '어는 이슬비', 'Freezing drizzle'],
+    61: ['🌦️', '약한 비', 'Light rain'], 63: ['🌧️', '비', 'Rain'], 65: ['🌧️', '강한 비', 'Heavy rain'],
+    66: ['🌧️', '어는 비', 'Freezing rain'], 67: ['🌧️', '어는 비', 'Freezing rain'],
+    71: ['🌨️', '약한 눈', 'Light snow'], 73: ['🌨️', '눈', 'Snow'], 75: ['❄️', '강한 눈', 'Heavy snow'],
+    77: ['❄️', '눈알갱이', 'Snow grains'], 80: ['🌦️', '소나기', 'Light showers'], 81: ['🌧️', '소나기', 'Showers'],
+    82: ['⛈️', '강한 소나기', 'Violent showers'], 85: ['🌨️', '소나기 눈', 'Snow showers'], 86: ['❄️', '강한 소나기 눈', 'Heavy snow showers'],
+    95: ['⛈️', '뇌우', 'Thunderstorm'], 96: ['⛈️', '우박 동반 뇌우', 'Thunderstorm + hail'], 99: ['⛈️', '강한 우박 뇌우', 'Heavy hail storm']
+  };
+
+  /* =====================================================================
+     3. State
+     ===================================================================== */
+  const state = {
+    place: null,
+    weather: null,
+    air: null,
+    quakes: null,
+    iss: null,
+    cityTemps: {},
+    baseIdx: 0,
+    offset: 0,
+    playing: false,
+    playTimer: null,
+    reels: false,
+    unlocked: {},
+    layers: { quakes: true, iss: true, arcs: true, cities: true, rotate: true },
+    teleport: null,
+    sample: false,
+    lastFetch: 0,
+    pillZoomed: false,
+    pts: [], rings: [], arcs: []
+  };
+  const isKoNow = () => LANG === 'ko';
+  const placeName = (p) => (isKoNow() ? (p.ko || p.name) : (p.en || p.name));
+  const placeRegion = (p) => (isKoNow() ? (p.regionKo || p.admin1 || '') : (p.regionEn || p.admin1 || ''));
+  const countryName = (p) => (isKoNow() ? (p.countryKo || p.country || '') : (p.countryEn || p.country || ''));
+
+  const $ = (s) => document.querySelector(s);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const round1 = (v) => (v == null || isNaN(v) ? null : Math.round(v * 10) / 10);
+  const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function flagEmoji(cc) {
+    if (!cc || cc.length !== 2) return '🌐';
+    return String.fromCodePoint(...cc.toUpperCase().split('').map((c) => 127397 + c.charCodeAt(0)));
+  }
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  /* =====================================================================
+     4. Networking (graceful fallback)
+     ===================================================================== */
+  async function getJSON(url, ms = 12000) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw new Error('timeout ' + ms + 'ms');
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  const q = (obj) => Object.entries(obj).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+
+  function forecastUrlShort(p) {
+    return 'https://api.open-meteo.com/v1/forecast?' + q({
+      latitude: p.lat, longitude: p.lon,
+      current: 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,precipitation,is_day',
+      daily: 'sunrise,sunset',
+      timezone: 'auto', forecast_days: 1, wind_speed_unit: 'kmh'
+    });
+  }
+  function forecastUrl(p) {
+    return 'https://api.open-meteo.com/v1/forecast?' + q({
+      latitude: p.lat, longitude: p.lon,
+      current: 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,precipitation,is_day',
+      hourly: 'temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover,relative_humidity_2m',
+      daily: 'sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min',
+      timezone: 'auto', forecast_days: 3, wind_speed_unit: 'kmh'
+    });
+  }
+  function airUrl(p) {
+    return 'https://air-quality-api.open-meteo.com/v1/air-quality?' + q({
+      latitude: p.lat, longitude: p.lon,
+      current: 'pm10,pm2_5,european_aqi,us_aqi',
+      hourly: 'pm10,pm2_5',
+      timezone: 'auto', forecast_days: 3
+    });
+  }
+
+  function makeSample(p) {
+    // Honest fallback: clearly flagged as sample data, never presented as live.
+    const now = new Date();
+    const times = [], temp = [], pop = [], precip = [], wind = [], cloud = [], hum = [];
+    for (let i = 0; i < 72; i++) {
+      const d = new Date(now.getTime() + (i - now.getHours()) * 3600e3);
+      times.push(new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16));
+      const h = (i + now.getHours()) % 24;
+      temp.push(round1(6 + 6 * Math.sin(((h - 9) / 24) * Math.PI * 2) + (p.lat > 40 ? -4 : 0)));
+      pop.push(Math.round(clamp(30 + 45 * Math.sin(i / 7), 0, 100)));
+      precip.push(pop[i] > 60 ? 1.2 : 0);
+      wind.push(round1(8 + 6 * Math.sin(i / 5)));
+      cloud.push(Math.round(clamp(55 + 35 * Math.sin(i / 6), 0, 100)));
+      hum.push(Math.round(clamp(68 + 12 * Math.sin(i / 8), 20, 100)));
+    }
+    return {
+      sample: true, utc_offset_seconds: 9 * 3600, timezone: 'Asia/Seoul',
+      current: { time: times[now.getHours()], temperature_2m: temp[now.getHours()], apparent_temperature: temp[now.getHours()] - 2,
+        relative_humidity_2m: hum[now.getHours()], wind_speed_10m: wind[now.getHours()], weather_code: 3, precipitation: 0, is_day: 1 },
+      hourly: { time: times, temperature_2m: temp, precipitation_probability: pop, precipitation: precip,
+        wind_speed_10m: wind, wind_direction_10m: times.map(() => 270), cloud_cover: cloud, relative_humidity_2m: hum },
+      daily: { time: times.filter((x, i) => i % 24 === 0), sunrise: times.map(() => ''), sunset: times.map(() => '') }
+    };
+  }
+
+  /* =====================================================================
+     5. Globe
+     ===================================================================== */
+  const TEX = {
+    earth: 'https://unpkg.com/three-globe/example/img/earth-night.jpg',
+    bump: 'https://unpkg.com/three-globe/example/img/earth-topology.png',
+    sky: 'https://unpkg.com/three-globe/example/img/night-sky.png'
+  };
+  let globe = null;
+  let globeFailed = false;
+
+  function initGlobe() {
+    if (!window.Globe) {
+      globeFailed = true;
+      $('#globe').innerHTML = '<div style="height:100%;display:grid;place-items:center;color:#7f96b6;font-size:13px">' +
+        '3D 지구본을 불러오지 못했어요. 네트워크 확인 후 새로고침해 주세요.</div>';
+      return;
+    }
+    try {
+      globe = new Globe($('#globe'), { rendererConfig: { preserveDrawingBuffer: true }, animateIn: false });
+      globe
+        .globeImageUrl(TEX.earth)
+        .bumpImageUrl(TEX.bump)
+        .backgroundImageUrl(TEX.sky)
+        .showAtmosphere(true)
+        .atmosphereColor('#4aa8ff')
+        .atmosphereAltitude(0.23)
+        .arcAltitudeAutoScale(0.42)
+        .arcsTransitionDuration(600)
+        .pointsTransitionDuration(500);
+
+      globe
+        .pointsData([]).pointLat('lat').pointLng('lng').pointColor('color').pointRadius('size').pointAltitude('alt')
+        .onPointClick((d) => {
+          if (d && d.place) selectPlace(d.place);
+          else if (d && d.kind === 'quake' && d.url) window.open(d.url, '_blank', 'noopener');
+        })
+        .onGlobeClick(({ lat, lng }) => pickPoint(lat, lng));
+
+      globe
+        .arcsData([]).arcStartLat('s0').arcStartLng('s1').arcEndLat('e0').arcEndLng('e1')
+        .arcColor('color').arcStroke('stroke').arcDashLength('dashLen').arcDashGap('dashGap')
+        .arcDashInitialGap('dashGap0').arcDashAnimateTime('anim');
+
+      globe
+        .ringsData([]).ringLat('lat').ringLng('lng').ringColor((d) => d.color).ringMaxRadius('maxR')
+        .ringPropagationSpeed('speed').ringRepeatPeriod('period');
+
+      globe
+        .htmlElementsData([]).htmlLat('lat').htmlLng('lng').htmlAltitude('alt')
+        .htmlElement((d) => {
+          const el = document.createElement('div');
+          el.className = 'city-pill' + (d.kind === 'iss' ? ' iss' : '') + (d.selected ? ' sel' : '');
+          el.dataset.lat = d.lat; el.dataset.lng = d.lng;
+          const OFF = { seoul: [-34, -42], incheon: [-58, -20], daejeon: [34, 2], daegu: [42, 22], busan: [48, 44], gangneung: [32, -16], jeju: [4, 64], yeosu: [-66, 14] };
+          const off = OFF[d.id] || [0, 0];
+          const dot = '<i></i>';
+          const inner = d.kind === 'iss'
+            ? dot + '<span>ISS</span>'
+            : dot + '<span>' + escapeHtml(d.label) + '</span>' + (d.temp != null ? '<b>' + d.temp + '°</b>' : '');
+          el.innerHTML = '<span class="pin" style="transform:translate(' + off[0] + 'px,' + off[1] + 'px)">' + inner + '</span>';
+          if (d.place) el.addEventListener('click', () => selectPlace(d.place));
+          return el;
+        });
+
+      resizeGlobe();
+      if (window.ResizeObserver) new ResizeObserver(() => resizeGlobe()).observe($('#globeWrap'));
+      window.addEventListener('resize', resizeGlobe);
+
+      // gentle auto-rotate, pausing while the user drags
+      const controls = globe.controls();
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.32;
+      controls.enablePan = false;
+      controls.minDistance = 140;
+      controls.maxDistance = 620;
+      controls.addEventListener('start', () => { controls.autoRotate = false; });
+      controls.addEventListener('end', () => {
+        clearTimeout(initGlobe._idle);
+        initGlobe._idle = setTimeout(() => { if (state.layers.rotate) controls.autoRotate = true; }, 14000);
+      });
+
+      try {
+        const mat = globe.globeMaterial();
+        if (mat && mat.emissive) { mat.emissive.setHex(0x07101f); mat.emissiveIntensity = 1; }
+      } catch (e) {}
+      globe.onZoom(() => {
+        let alt = 1.6;
+        try { alt = globe.pointOfView().altitude; } catch (e) {}
+        const z = alt < 1.12;
+        if (z !== state.pillZoomed) { state.pillZoomed = z; rebuildPills(); }
+      });
+      globe.pointOfView({ lat: 35.6, lng: 129.0, altitude: 1.82 }, 0);
+      DIAG.globeReady = true;
+      startPillLoop();
+      rebuildGlobe();
+    } catch (err) {
+      globeFailed = true;
+      DIAG.errors.push('globe: ' + err.message);
+      console.error('globe init failed', err);
+      $('#globe').innerHTML = '<div style="height:100%;display:grid;place-items:center;color:#7f96b6;font-size:13px">' +
+        '3D 지구본 초기화에 실패했어요.</div>';
+    }
+  }
+
+  function resizeGlobe() {
+    if (!globe) return;
+    const el = $('#globeWrap');
+    const w = Math.max(320, el.clientWidth), h = Math.max(320, el.clientHeight);
+    globe.width(w).height(h);
+  }
+
+  function startPillLoop() {
+    let n = 0;
+    const tick = () => {
+      if (globe && ++n % 3 === 0) updatePillOcclusion();
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // Hide HTML pills that sit on the far side of the globe.
+  function updatePillOcclusion() {
+    if (!globe || !globe.camera) return;
+    const cam = globe.camera().position;
+    const len = Math.hypot(cam.x, cam.y, cam.z) || 1;
+    document.querySelectorAll('.city-pill').forEach((el) => {
+      const lat = +el.dataset.lat * Math.PI / 180;
+      const lng = +el.dataset.lng * Math.PI / 180;
+      const phi = Math.PI / 2 - lat;
+      const theta = Math.PI / 2 - lng;
+      const vx = Math.sin(phi) * Math.cos(theta), vy = Math.cos(phi), vz = Math.sin(phi) * Math.sin(theta);
+      const dot = (vx * cam.x + vy * cam.y + vz * cam.z) / len;
+      el.style.opacity = dot > 0.16 ? '1' : '0';
+      el.style.pointerEvents = dot > 0.16 ? 'auto' : 'none';
+    });
+  }
+
+  function tempColor(tC) {
+    if (tC == null) return '#8ea6c4';
+    if (tC <= -5) return '#9b8cff';
+    if (tC <= 3) return '#6fb7ff';
+    if (tC <= 9) return '#5ce6ff';
+    if (tC <= 16) return '#5ee6a8';
+    if (tC <= 22) return '#ffe066';
+    if (tC <= 28) return '#ffb454';
+    return '#ff7b7b';
+  }
+  function quakeColor(m) {
+    if (m >= 6) return '#ff4d4d';
+    if (m >= 5) return '#ffb454';
+    if (m >= 4) return '#ffe066';
+    return 'rgba(99,210,255,.85)';
+  }
+
+  function windSpeedColor(kmh) {
+    if (kmh >= 45) return 'rgba(255,143,199,';
+    if (kmh >= 28) return 'rgba(139,123,255,';
+    if (kmh >= 14) return 'rgba(63,224,255,';
+    return 'rgba(94,230,168,';
+  }
+
+  function rebuildGlobe() {
+    if (!globe || globeFailed) return;
+    const points = [];
+    const rings = [];
+    const arcs = [];
+
+    // ---- Korean city pins (live temps) ----
+    if (state.layers.cities) {
+      CITIES.forEach((c) => {
+        const ct = state.cityTemps[c.id];
+        const selected = state.place && state.place.id === c.id;
+        points.push({
+          kind: 'city', lat: c.lat, lng: c.lon, size: selected ? 0.42 : 0.26,
+          color: selected ? '#ffffff' : tempColor(ct ? ct.t : null), alt: 0.012, place: c, url: null
+        });
+        if (selected) {
+          rings.push({ lat: c.lat, lng: c.lon, maxR: 3.4, speed: 2.2, period: 1100,
+            color: (tt) => `rgba(120,235,255,${Math.max(0, 0.75 * (1 - tt))})` });
+        }
+      });
+    }
+
+    // ---- Earthquakes ----
+    if (state.layers.quakes && state.quakes && state.quakes.features) {
+      state.quakes.features.forEach((f) => {
+        const m = f.properties.mag || 0;
+        const [lng, lat, depth] = f.geometry.coordinates;
+        if (lat == null || lng == null) return;
+        points.push({
+          kind: 'quake', lat, lng, size: 0.1 + Math.min(0.5, m * 0.055),
+          color: quakeColor(m), alt: 0.006 + Math.min(0.05, m * 0.006),
+          url: f.properties.url, mag: m, name: f.properties.place
+        });
+        if (m >= 5.8) {
+          rings.push({
+            lat, lng, maxR: 1.2 + m * 0.42, speed: 1.4, period: 1500 + Math.random() * 600,
+            color: (tt) => (m >= 6 ? `rgba(255,90,90,${Math.max(0, 0.42 * (1 - tt))})`
+              : `rgba(255,180,84,${Math.max(0, 0.32 * (1 - tt))})`)
+          });
+        }
+      });
+    }
+
+    // ---- ISS ----
+    if (state.layers.iss && state.iss) {
+      points.push({ kind: 'iss', lat: state.iss.latitude, lng: state.iss.longitude, size: 0.3, color: '#ff8fc7', alt: 0.03 });
+      rings.push({ kind: 'iss', lat: state.iss.latitude, lng: state.iss.longitude, maxR: 2.2, speed: 2.6, period: 1400,
+        color: (tt) => `rgba(255,143,199,${Math.max(0, 0.5 * (1 - tt))})` });
+    }
+
+    // ---- Arcs: global network + live wind ----
+    if (state.layers.arcs) {
+      NETWORK.forEach((pair, i) => {
+        const a = HUBS[pair[0]], b = HUBS[pair[1]];
+        if (!a || !b) return;
+        const base = i % 3 === 0 ? '63,224,255' : i % 3 === 1 ? '139,123,255' : '94,230,168';
+        arcs.push({
+          s0: a[0], s1: a[1], e0: b[0], e1: b[1], stroke: 0.28,
+          color: [`rgba(${base},0)`, `rgba(${base},.62)`, `rgba(${base},.1)`],
+          dashLen: 0.58, dashGap: 0.1, dashGap0: Math.random() * 0.5, anim: 7000 + i * 320
+        });
+      });
+
+      const origin = state.place || CITIES[0];
+      const wind = state.weather ? (state.weather.current ? state.weather.current.wind_speed_10m : null) : null;
+      const wc = windSpeedColor(wind || 12);
+      REGIONAL.forEach((key, i) => {
+        const b = HUBS[key]; if (!b) return;
+        arcs.push({
+          s0: origin.lat, s1: origin.lon, e0: b[0], e1: b[1], stroke: 0.5,
+          color: ['rgba(255,255,255,0)', `${wc}.85)`, `${wc}0)`],
+          dashLen: 0.22, dashGap: 0.1, dashGap0: i * 0.14, anim: 2600 + i * 160
+        });
+      });
+    }
+
+    state.pts = points; state.rings = rings; state.arcs = arcs;
+    globe.pointsData(points);
+    globe.ringsData(rings);
+    globe.arcsData(arcs);
+    rebuildPills(points);
+  }
+
+  const KEY_CITIES = ['seoul', 'yeosu', 'busan', 'jeju'];
+  function pillsList() {
+    let alt = 1.6;
+    try { alt = globe.pointOfView().altitude; } catch (e) {}
+    const zoomed = alt < 1.12;
+    return CITIES.filter((c) => zoomed || KEY_CITIES.indexOf(c.id) >= 0 || (state.place && state.place.id === c.id));
+  }
+
+  function rebuildPills(points) {
+    if (!globe) return;
+    const pills = [];
+    if (state.layers.cities) {
+      pillsList().forEach((c) => {
+        const ct = state.cityTemps[c.id];
+        pills.push({
+          kind: 'city', id: c.id, lat: c.lat, lng: c.lon, alt: 0.02,
+          label: isKoNow() ? c.ko : c.en, temp: ct ? round1(ct.t) : null,
+          selected: state.place && state.place.id === c.id, place: c
+        });
+      });
+    }
+    if (state.layers.iss && state.iss) {
+      pills.push({ kind: 'iss', lat: state.iss.latitude, lng: state.iss.longitude, alt: 0.045 });
+    }
+    globe.htmlElementsData(pills);
+  }
+  function pauseRotate(ms) {
+    if (!globe) return;
+    const c = globe.controls();
+    c.autoRotate = false;
+    clearTimeout(pauseRotate._t);
+    if (ms && state.layers.rotate && !state.reels) {
+      pauseRotate._t = setTimeout(() => { if (state.layers.rotate && !state.reels) c.autoRotate = true; }, ms);
+    }
+  }
+
+  function flyTo(lat, lng) {
+    if (!globe) return;
+    pauseRotate(26000);
+    if (state.reels) {
+      // In portrait, look slightly north of the city so it lands under the caption block.
+      globe.pointOfView({ lat: clamp(lat - 11, -72, 72), lng, altitude: 2.05 }, 1500);
+    } else {
+      globe.pointOfView({ lat, lng, altitude: 1.74 }, 1500);
+    }
+  }
+
+  /* =====================================================================
+     6. Weather pipeline
+     ===================================================================== */
+  async function selectPlace(place, opts) {
+    opts = opts || {};
+    state.place = place;
+    state.offset = 0;
+    state.sample = false;
+    $('#loadingBadge').style.display = 'block';
+    $('#placeName').textContent = placeName(place);
+    $('#placeRegion').textContent = placeRegion(place);
+    $('#placeFlag').textContent = flagEmoji(place.cc);
+    renderChips();
+
+    try {
+      const [w, a] = await Promise.all([
+        getJSON(forecastUrl(place)),
+        getJSON(airUrl(place)).catch(() => null)
+      ]);
+      state.weather = w;
+      state.air = a;
+      state.baseIdx = findNowIndex(w);
+      state.lastFetch = Date.now();
+      state.sample = false;
+    } catch (err) {
+      DIAG.errors.push('weather: ' + err.message);
+      state.weather = makeSample(place);
+      state.air = null;
+      state.baseIdx = findNowIndex(state.weather);
+      state.sample = true;
+      toast(t('sample_on'));
+    }
+    $('#loadingBadge').style.display = 'none';
+    if (opts.fly !== false) flyTo(place.lat, place.lon);
+    renderNow();
+    renderIndices();
+    renderTimeline();
+    renderTicker();
+    renderAffiliate();
+    rebuildGlobe();
+    if (state.reels) renderReelsUI();
+  }
+
+  function findNowIndex(w) {
+    if (!w || !w.hourly || !w.hourly.time) return 0;
+    const key = (w.current && w.current.time ? w.current.time : new Date().toISOString()).slice(0, 13);
+    let i = w.hourly.time.findIndex((s) => s.slice(0, 13) === key);
+    if (i < 0) i = 0;
+    return clamp(i, 0, Math.max(0, w.hourly.time.length - 49));
+  }
+
+  const hourIndex = () => clamp(state.baseIdx + state.offset, 0, (state.weather && state.weather.hourly.time.length ? state.weather.hourly.time.length - 1 : 0));
+  function hv(name, idx) {
+    const h = state.weather && state.weather.hourly[name];
+    return h ? h[idx] : null;
+  }
+  function airAt(isoHour) {
+    if (!state.air || !state.air.hourly || !state.air.hourly.time) return null;
+    const i = state.air.hourly.time.findIndex((s) => s.slice(0, 13) === String(isoHour).slice(0, 13));
+    if (i < 0) return null;
+    return { pm25: state.air.hourly.pm2_5 ? state.air.hourly.pm2_5[i] : null, pm10: state.air.hourly.pm10 ? state.air.hourly.pm10[i] : null };
+  }
+
+  function fmtHour(iso, opts) {
+    if (!iso) return '—';
+    const [d, tm] = iso.split('T');
+    const [Y, M, D] = d.split('-').map(Number);
+    const H = parseInt((tm || '00:00').slice(0, 2), 10);
+    if (LANG === 'en') return `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][M - 1]} ${D}, ${String(H).padStart(2,'0')}:00`;
+    return `${M}/${D} ${String(H).padStart(2, '0')}:00`;
+  }
+
+  function localClock(offsetSec, withDate) {
+    const d = new Date(Date.now() + (offsetSec || 0) * 1000);
+    const hh = String(d.getUTCHours()).padStart(2, '0');
+    const mm = String(d.getUTCMinutes()).padStart(2, '0');
+    const date = `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(d.getUTCDate()).padStart(2, '0')}`;
+    return withDate ? { time: `${hh}:${mm}`, date } : `${hh}:${mm}`;
+  }
+
+  function condOf(code) {
+    return WMO[code] || ['🌡️', '—', '—'];
+  }
+  function isNightAt(iso, w) {
+    if (!w || !w.daily || !w.daily.sunrise || !w.daily.sunset) return false;
+    const date = String(iso).slice(0, 10);
+    const i = w.daily.time ? w.daily.time.indexOf(date) : -1;
+    if (i < 0) return false;
+    const sr = w.daily.sunrise[i], ss = w.daily.sunset[i];
+    if (!sr || !ss) return false;
+    const hh = String(iso).slice(0, 13);
+    return hh < sr.slice(0, 13) || hh >= ss.slice(0, 13);
+  }
+  function iconFor(code, iso, w) {
+    const base = condOf(code)[0];
+    if (isNightAt(iso, w) && (code === 0 || code === 1)) return '🌙';
+    return base;
+  }
+  function condText(code) {
+    const c = condOf(code);
+    return isKoNow() ? c[1] : c[2];
+  }
+
+  /* =====================================================================
+     7. Rendering
+     ===================================================================== */
+  function renderChips() {
+    const wrap = $('#cityChips');
+    wrap.innerHTML = CITIES.map((c) => {
+      const on = state.place && state.place.id === c.id;
+      return `<button class="chip${on ? ' on' : ''}" data-city="${c.id}">${escapeHtml(isKoNow() ? c.ko : c.en)}</button>`;
+    }).join('');
+    wrap.querySelectorAll('[data-city]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const c = CITIES.find((x) => x.id === b.dataset.city);
+        if (c) selectPlace(c);
+      });
+    });
+  }
+
+  function renderNow() {
+    const w = state.weather; if (!w) return;
+    const idx = hourIndex();
+    const iso = w.hourly.time[idx];
+    const isNow = state.offset === 0;
+    const temp = isNow ? w.current.temperature_2m : hv('temperature_2m', idx);
+    const feels = isNow ? w.current.apparent_temperature : hv('temperature_2m', idx);
+    const code = isNow ? w.current.weather_code : (uvCodeAt(idx) != null ? uvCodeAt(idx) : w.current.weather_code);
+    const hum = isNow ? w.current.relative_humidity_2m : hv('relative_humidity_2m', idx);
+    const wind = isNow ? w.current.wind_speed_10m : hv('wind_speed_10m', idx);
+    const pop = hv('precipitation_probability', idx);
+    const airNow = isNow && state.air && state.air.current ? state.air.current : airAt(iso);
+
+    $('#tempNow').textContent = temp == null ? '--' : round1(temp);
+    $('#feelsNow').textContent = feels == null ? '--' : round1(feels) + '°C';
+    $('#condIcon').textContent = iconFor(code, iso, w);
+    $('#condLabel').textContent = condText(code);
+    $('#windNow').textContent = wind == null ? '--' : round1(wind) + ' km/h';
+    $('#humNow').textContent = hum == null ? '--' : Math.round(hum) + '%';
+    $('#pmNow').textContent = airNow && airNow.pm2_5 != null ? round1(airNow.pm2_5) + ' µg/m³' : '—';
+    $('#popNow').textContent = pop == null ? '--' : Math.round(pop) + '%';
+    $('#hourBadge').textContent = isNow ? '' : `${t('forecast')} · ${fmtHour(iso)}`;
+    $('#localTime').textContent = localClock(w.utc_offset_seconds);
+
+    const upd = state.lastFetch ? new Date(state.lastFetch) : null;
+    $('#updatedAt').textContent = upd
+      ? t('updated') + ' ' + String(upd.getHours()).padStart(2, '0') + ':' + String(upd.getMinutes()).padStart(2, '0')
+      : '—';
+    $('#srcBadge').textContent = state.sample ? '⚠︎ ' + t('sample') : 'Open-Meteo';
+    $('#srcBadge').style.color = state.sample ? '#ffc46b' : '#7fd8ff';
+  }
+
+  function uvCodeAt(idx) {
+    // rain/snow code inferred from precipitation so a forecast hour shows the right icon
+    const p = hv('precipitation', idx);
+    const pr = hv('precipitation_probability', idx);
+    if (p == null || pr == null) return null;
+    if (p >= 0.1) return 61;
+    if (p > 0) return 51;
+    return null;
+  }
+
+  function renderIndices() {
+    const w = state.weather; if (!w) return;
+    const idx = hourIndex();
+    const iso = w.hourly.time[idx];
+    const temp = state.offset === 0 ? w.current.temperature_2m : hv('temperature_2m', idx);
+    const app = state.offset === 0 ? w.current.apparent_temperature : temp;
+    const idxA = state.offset === 0 ? 0 : state.offset;
+    const body = idxA === 0 ? w.current : { weather_code: uvCodeAt(idx) || w.current.weather_code, wind_speed_10m: hv('wind_speed_10m', idx), relative_humidity_2m: hv('relative_humidity_2m', idx) };
+
+    // umbrella: max precipitation probability in the next 12h
+    let maxPop = 0, sumP = 0;
+    for (let i = idx; i < Math.min(idx + 12, w.hourly.time.length); i++) {
+      maxPop = Math.max(maxPop, w.hourly.precipitation_probability[i] || 0);
+      sumP += w.hourly.precipitation[i] || 0;
+    }
+    const umb = maxPop >= 60 || sumP >= 3 ? { v: t('need_umbrella'), s: `${Math.round(maxPop)}% · ${sumP.toFixed(1)}mm`, tone: '#5b8cff' }
+      : maxPop >= 35 ? { v: t('maybe_umbrella'), s: `${Math.round(maxPop)}%`, tone: '#63d2ff' }
+      : { v: t('no_umbrella'), s: `${Math.round(maxPop)}%`, tone: '#5ee6a8' };
+
+    // outfit
+    const outfit = outfitFor(app);
+    // car wash
+    let maxPop24 = 0, sumNext = 0;
+    for (let i = idx; i < Math.min(idx + 24, w.hourly.time.length); i++) {
+      maxPop24 = Math.max(maxPop24, w.hourly.precipitation_probability[i] || 0);
+      sumNext += w.hourly.precipitation[i] || 0;
+    }
+    const pm10 = state.air && state.air.current ? state.air.current.pm10 : null;
+    const washScore = clamp(100 - maxPop24 * 0.7 - sumNext * 6 - (pm10 || 0) * 0.5, 0, 100);
+    const wash = washScore >= 70 ? { v: t('wash_good'), s: pts(washScore) + (isKoNow() ? ' · 비 예보 낮음' : ' · low rain'), tone: '#5ee6a8' }
+      : washScore >= 40 ? { v: t('wash_soso'), s: pts(washScore), tone: '#ffc46b' }
+      : { v: t('wash_bad'), s: pts(washScore) + (isKoNow() ? ' · 비·먼지' : ' · rain & dust'), tone: '#ff7b7b' };
+
+    // sunset & stars
+    const sun = sunsetScore(w, idx);
+    const star = starScore(w, idx);
+    const airTone = airGrade(state.air && state.air.current ? state.air.current.pm2_5 : null).color;
+
+    const tiles = [
+      { k: t('outfit'), ico: '🧥', v: outfit.v, s: outfit.s, tone: outfit.tone },
+      { k: t('umbrella'), ico: '☔', v: umb.v, s: umb.s, tone: umb.tone },
+      { k: t('carwash'), ico: '🚗', v: wash.v, s: wash.s, tone: wash.tone },
+      { k: t('sunset'), ico: '🌅', v: `${pts(sun.score)} · ${sun.label}`, s: `⭐ ${pts(star.score)} · ${star.label}`, tone: '#ff9dbd' }
+    ];
+    $('#idxGrid').innerHTML = tiles.map((x) =>
+      `<div class="idx" style="--tone:${x.tone}"><div class="k">${x.ico} ${escapeHtml(x.k)}</div>
+        <div class="v">${escapeHtml(x.v)}</div><div class="s">${escapeHtml(x.s)}</div></div>`).join('');
+    $('#idxTag').textContent = state.offset === 0 ? t('idx_now') : t('idx_hour').replace('{h}', state.offset);
+    $('#idxTag').style.color = airTone;
+  }
+
+  function outfitFor(feels) {
+    const T = (ko, en) => (isKoNow() ? ko : en);
+    if (feels == null) return { v: '—', s: '', tone: '#8ea6c4' };
+    if (feels >= 28) return { v: T('민소매·반팔', 'Tank & tee'), s: T('린넨·통풍 소재', 'Linen, breathable'), tone: '#ff8f6b' };
+    if (feels >= 23) return { v: T('반팔·얇은 셔츠', 'Tee & light shirt'), s: T('한 겹이면 충분', 'One layer is enough'), tone: '#ffb454' };
+    if (feels >= 20) return { v: T('긴팔·얇은 가디건', 'Long sleeve & cardi'), s: T('아침저녁 온도차', 'Cooler mornings'), tone: '#ffe066' };
+    if (feels >= 17) return { v: T('맨투맨·셔츠', 'Sweatshirt & shirt'), s: T('가벼운 겉옷', 'Light outer layer'), tone: '#b9e36b' };
+    if (feels >= 12) return { v: T('자켓·가디건', 'Jacket & cardigan'), s: T('레이어드 추천', 'Layer up'), tone: '#5ee6a8' };
+    if (feels >= 8) return { v: T('코트·니트', 'Coat & knit'), s: T('바람막이 있으면 좋아요', 'A windbreaker helps'), tone: '#5ce6ff' };
+    if (feels >= 4) return { v: T('두꺼운 코트', 'Heavy coat'), s: T('목도리·장갑 챙기기', 'Scarf & gloves'), tone: '#6fb7ff' };
+    if (feels >= -3) return { v: T('패딩·방한복', 'Padded jacket'), s: T('핫팩 하나 추천', 'Bring a hand warmer'), tone: '#9b8cff' };
+    return { v: T('롱패딩·방한 3종', 'Long padding + 3'), s: T('모자·목도리·장갑 필수', 'Hat, scarf, gloves'), tone: '#c9b6ff' };
+  }
+
+  const pts = (v) => (isKoNow() ? `${Math.round(v)}점` : `${Math.round(v)} pts`);
+
+  function sunsetScore(w, idx) {
+    const iso = w.hourly.time[idx];
+    const date = String(iso).slice(0, 10);
+    const di = w.daily && w.daily.time ? w.daily.time.indexOf(date) : -1;
+    if (di < 0 || !w.daily.sunset || !w.daily.sunset[di]) return { score: 50, label: t('sun_soso') };
+    const ss = w.daily.sunset[di];
+    const si = w.hourly.time.findIndex((s) => s.slice(0, 13) === ss.slice(0, 13));
+    const cloud = si >= 0 ? (w.hourly.cloud_cover[si] || 0) : 50;
+    const hum = si >= 0 ? (w.hourly.relative_humidity_2m[si] || 60) : 60;
+    const pop = si >= 0 ? (w.hourly.precipitation_probability[si] || 0) : 0;
+    let score = 100 - cloud * 0.75 - pop * 0.55 + (hum < 70 ? 6 : hum > 90 ? -6 : 0);
+    score = clamp(score, 0, 100);
+    const label = score >= 85 ? t('sun_great') : score >= 68 ? t('sun_good') : score >= 45 ? t('sun_soso') : t('sun_bad');
+    return { score, label };
+  }
+
+  function moonIllum() {
+    const synodic = 29.530588853;
+    const newMoon = Date.UTC(2000, 0, 6, 18, 14);
+    const days = (Date.now() - newMoon) / 86400000;
+    const phase = ((days % synodic) + synodic) % synodic;
+    return (1 - Math.cos((2 * Math.PI * phase) / synodic)) / 2;
+  }
+
+  function starScore(w, idx) {
+    const date = String(w.hourly.time[idx]).slice(0, 10);
+    const target = date + 'T22';
+    let si = w.hourly.time.findIndex((s) => s.slice(0, 13) === target);
+    if (si < 0) si = idx;
+    const cloud = w.hourly.cloud_cover[si] || 0;
+    const pop = w.hourly.precipitation_probability[si] || 0;
+    const hum = w.hourly.relative_humidity_2m[si] || 60;
+    const moon = moonIllum();
+    let score = 100 - cloud * 0.82 - pop * 0.5 - moon * 22 - (hum > 88 ? 8 : 0);
+    score = clamp(score, 0, 100);
+    const label = score >= 80 ? t('star_great') : score >= 60 ? t('star_good') : score >= 38 ? t('star_soso') : t('star_bad');
+    return { score, label };
+  }
+
+  function airGrade(pm25) {
+    if (pm25 == null) return { label: '—', color: '#8ea6c4' };
+    if (pm25 <= 15) return { label: t('pm_good'), color: '#5ee6a8' };
+    if (pm25 <= 35) return { label: t('pm_mod'), color: '#ffe066' };
+    if (pm25 <= 75) return { label: t('pm_bad'), color: '#ffb454' };
+    return { label: t('pm_vbad'), color: '#ff6b6b' };
+  }
+
+  function renderTimeline() {
+    const w = state.weather; if (!w) return;
+    const slider = $('#tlSlider');
+    slider.value = String(state.offset);
+    const idx = hourIndex();
+    const iso = w.hourly.time[idx];
+    const when = $('#tlWhen');
+    if (state.offset === 0) { when.textContent = t('now') + ' · ' + fmtHour(iso); when.classList.remove('forecast'); }
+    else { when.textContent = '+' + state.offset + 'h · ' + fmtHour(iso); when.classList.add('forecast'); }
+    drawChart();
+    if (state.reels) renderReelsUI();
+    updateNowSummary();
+  }
+
+  function updateNowSummary() {
+    const w = state.weather; if (!w) return;
+    const idx = hourIndex();
+    const isNow = state.offset === 0;
+    const temp = isNow ? w.current.temperature_2m : hv('temperature_2m', idx);
+    const pop = hv('precipitation_probability', idx);
+    const wind = isNow ? w.current.wind_speed_10m : hv('wind_speed_10m', idx);
+    const code = isNow ? w.current.weather_code : (uvCodeAt(idx) || w.current.weather_code);
+    $('#tempNow').textContent = temp == null ? '--' : round1(temp);
+    $('#feelsNow').textContent = temp == null ? '--' : round1(isNow ? w.current.apparent_temperature : temp) + '°C';
+    $('#condIcon').textContent = iconFor(code, w.hourly.time[idx], w);
+    $('#condLabel').textContent = condText(code);
+    $('#windNow').textContent = wind == null ? '--' : round1(wind) + ' km/h';
+    $('#popNow').textContent = pop == null ? '--' : Math.round(pop) + '%';
+    $('#hourBadge').textContent = isNow ? '' : `${t('forecast')} · ${fmtHour(w.hourly.time[idx])}`;
+    renderIndices();
+    renderTicker();
+  }
+
+  function drawChart() {
+    const cv = $('#chart'); if (!cv) return;
+    const w = state.weather; if (!w) return;
+    const W = cv.clientWidth || 300, H = 82;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const base = state.baseIdx;
+    const n = Math.min(48, w.hourly.time.length - base);
+    const temps = [], pops = [], clouds = [];
+    for (let i = 0; i < n; i++) {
+      temps.push(w.hourly.temperature_2m[base + i]);
+      pops.push(w.hourly.precipitation_probability[base + i] || 0);
+      clouds.push(w.hourly.cloud_cover[base + i] || 0);
+    }
+    const valid = temps.filter((x) => x != null);
+    const min = Math.min(...valid) - 1, max = Math.max(...valid) + 1;
+    const pad = 8, cw = W - pad * 2, ch = H - 26;
+    const x = (i) => pad + (cw * i) / Math.max(1, n - 1);
+    const y = (v) => pad + ch - ((v - min) / Math.max(0.1, max - min)) * ch;
+
+    // precip bars
+    for (let i = 0; i < n; i++) {
+      const h = (pops[i] / 100) * (ch * 0.55);
+      ctx.fillStyle = `rgba(99,180,255,${0.08 + pops[i] / 260})`;
+      ctx.fillRect(x(i) - 1.6, H - 18 - h, 3.2, h);
+    }
+    // temp line
+    const grad = ctx.createLinearGradient(0, pad, 0, pad + ch);
+    grad.addColorStop(0, '#7ef0ff');
+    grad.addColorStop(1, '#8b7bff');
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) { const px = x(i), py = y(temps[i]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.strokeStyle = grad; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+    // fill
+    ctx.lineTo(x(n - 1), pad + ch); ctx.lineTo(x(0), pad + ch); ctx.closePath();
+    const fg = ctx.createLinearGradient(0, pad, 0, pad + ch);
+    fg.addColorStop(0, 'rgba(90,220,255,.22)'); fg.addColorStop(1, 'rgba(90,220,255,0)');
+    ctx.fillStyle = fg; ctx.fill();
+
+    // playhead
+    const pi = clamp(state.offset, 0, n - 1);
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x(pi), 4); ctx.lineTo(x(pi), H - 16); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x(pi), y(temps[pi]), 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.strokeStyle = '#2bd3ff'; ctx.lineWidth = 2; ctx.stroke();
+
+    // hour ticks
+    ctx.fillStyle = 'rgba(150,180,214,.75)'; ctx.font = '9px ' + getComputedStyle(document.body).fontFamily;
+    for (let i = 0; i < n; i += 12) {
+      const hh = String(w.hourly.time[base + i]).slice(11, 13);
+      ctx.fillText(hh + (LANG === 'en' ? 'h' : '시'), x(i) - 6, H - 5);
+    }
+  }
+
+  function renderTicker() {
+    const items = [];
+    if (state.quakes && state.quakes.metadata) {
+      const cnt = state.quakes.metadata.count || (state.quakes.features || []).length;
+      let maxM = 0, place = '';
+      (state.quakes.features || []).forEach((f) => { if ((f.properties.mag || 0) > maxM) { maxM = f.properties.mag; place = f.properties.place; } });
+      items.push(`<span class="tick"><span class="dot"></span>🌋 ${t('quakes')} <b>${cnt}</b> ${isKoNow() ? '건' : ''} / 24h` +
+        (maxM ? ` <span class="warn">· M${maxM.toFixed(1)}</span>` : '') + `</span>`);
+    }
+    if (state.iss) {
+      items.push(`<span class="tick">🛰️ ISS <b>${state.iss.latitude.toFixed(2)}°</b>, <b>${state.iss.longitude.toFixed(2)}°</b> · ${Math.round(state.iss.altitude)} km</span>`);
+    }
+    const w = state.weather;
+    if (w) {
+      const idx = hourIndex();
+      const isNow = state.offset === 0;
+      const temp = isNow ? w.current.temperature_2m : hv('temperature_2m', idx);
+      const wind = isNow ? w.current.wind_speed_10m : hv('wind_speed_10m', idx);
+      const pop = hv('precipitation_probability', idx);
+      const air = isNow && state.air && state.air.current ? state.air.current : airAt(w.hourly.time[idx]);
+      items.push(`<span class="tick">🌡 ${escapeHtml(placeName(state.place))} <b>${round1(temp)}°C</b> · ${t('wind')} <b>${round1(wind)} km/h</b></span>`);
+      items.push(`<span class="tick">💧 ${t('pop')} <b>${Math.round(pop || 0)}%</b> · PM2.5 <b>${air && air.pm2_5 != null ? round1(air.pm2_5) : '—'}</b></span>`);
+    }
+    if (state.iss) items.push(`<span class="tick">🛰️ ${isKoNow() ? '지구 위 우주정거장, 지금도 시속 27,588km' : 'ISS circles Earth at 27,588 km/h'}</span>`);
+    items.push(`<span class="tick">🎲 ${isKoNow() ? '어디로든 문 — 무작위 도시로 이동' : 'Anywhere door — jump to a random city'}</span>`);
+
+    const dup = items.concat(items).join('<span style="color:#33506f">•</span>');
+    $('#tickerTrack').innerHTML = dup;
+  }
+
+  function renderQuakes() {
+    const list = $('#quakeList');
+    const st = state.quakes;
+    if (!st || !st.features) {
+      $('#eqCount').textContent = '—';
+      list.innerHTML = `<div style="font-size:11px;color:#7f96b6;padding:6px 2px">${t('eq_none')}</div>`;
+      return;
+    }
+    $('#eqCount').textContent = (st.metadata && st.metadata.count) || st.features.length;
+    const rows = st.features.slice()
+      .sort((a, b) => b.properties.time - a.properties.time)
+      .slice(0, 6);
+    list.innerHTML = rows.map((f) => {
+      const p = f.properties, m = p.mag || 0;
+      const ago = timeAgo(p.time);
+      return `<a class="qrow" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">
+        <span class="qmag" style="background:${quakeColor(m)}">${m.toFixed(1)}</span>
+        <span class="qplace" title="${escapeHtml(p.place)}">${escapeHtml(p.place || '—')}</span>
+        <span class="qmeta">${ago}<br/>${Math.round(f.geometry.coordinates[2] || 0)}km</span></a>`;
+    }).join('');
+  }
+  function timeAgo(ms) {
+    const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (LANG === 'en') return m < 60 ? m + 'm' : Math.round(m / 60) + 'h';
+    return m < 60 ? m + '분 전' : Math.round(m / 60) + '시간 전';
+  }
+
+  function renderISS() {
+    const s = state.iss;
+    if (!s) { $('#issUpdated').textContent = t('iss_loading'); return; }
+    $('#issLat').textContent = s.latitude.toFixed(2) + '°';
+    $('#issLon').textContent = s.longitude.toFixed(2) + '°';
+    $('#issAlt').textContent = Math.round(s.altitude) + ' km';
+    $('#issVel').textContent = Math.round(s.velocity).toLocaleString() + ' km/h';
+    $('#issUpdated').textContent = localClock(9 * 3600) + ' KST';
+  }
+
+  function renderAffiliate() {
+    const w = state.weather;
+    if (!w) return;
+    const air = state.air && state.air.current ? state.air.current : null;
+    const pop = Math.max(...(w.hourly.precipitation_probability.slice(state.baseIdx, state.baseIdx + 12).map((x) => x || 0)));
+    const temp = w.current.temperature_2m;
+    const pm = air ? air.pm2_5 : null;
+    let item;
+    if (pm != null && pm >= 36) item = { ico: '😷', t: isKoNow() ? '공기청정·마스크' : 'Air purifier & mask', r: isKoNow() ? `PM2.5 ${round1(pm)} — 실내 공기 관리` : `PM2.5 ${round1(pm)} — clean indoor air` };
+    else if (pop >= 50) item = { ico: '☔', t: isKoNow() ? '우산·레인코트' : 'Umbrella & raincoat', r: isKoNow() ? `12시간 강수확률 ${Math.round(pop)}%` : `${Math.round(pop)}% rain chance in 12h` };
+    else if (temp <= 3) item = { ico: '🧤', t: isKoNow() ? '발열조끼·발난로' : 'Heated vest & hand warmer', r: isKoNow() ? `현재 ${round1(temp)}°C — 방한 준비` : `${round1(temp)}°C — keep warm` };
+    else if (temp >= 27) item = { ico: '🌀', t: isKoNow() ? '쿨링·선풍기' : 'Cooling & fan', r: isKoNow() ? `현재 ${round1(temp)}°C — 더위 대비` : `${round1(temp)}°C — beat the heat` };
+    else item = { ico: '🧺', t: isKoNow() ? '생활·시즌 아이템' : 'Home & seasonal picks', r: isKoNow() ? '오늘 조건에 맞춘 생활용품' : 'Everyday picks for today' };
+
+    $('#affIcon').textContent = item.ico;
+    $('#affTitle').textContent = item.t;
+    $('#affReason').textContent = item.r;
+    $('#affCta').textContent = isKoNow() ? '리틀리에서 모아보기 →' : 'Browse on Littlelink →';
+  }
+
+  function renderReelsUI() {
+    const w = state.weather; if (!w) return;
+    const idx = hourIndex();
+    const temp = state.offset === 0 ? w.current.temperature_2m : hv('temperature_2m', idx);
+    const code = state.offset === 0 ? w.current.weather_code : (uvCodeAt(idx) || w.current.weather_code);
+    $('#rName').textContent = placeName(state.place);
+    $('#rTemp').textContent = (temp == null ? '--' : round1(temp)) + '°';
+    $('#rCond').textContent = condText(code) + ' · ' + (isKoNow() ? '체감 ' : 'feels ') + round1(w.current.apparent_temperature) + '°';
+    const pop = hv('precipitation_probability', idx) || 0;
+    const pm = state.air && state.air.current ? state.air.current.pm2_5 : null;
+    $('#rChips').innerHTML = [
+      `☔ ${Math.round(pop)}%`,
+      pm != null ? `PM2.5 ${round1(pm)}` : '',
+      `🌬 ${round1(hv('wind_speed_10m', idx) || 0)} km/h`,
+      state.offset ? `+${state.offset}h` : t('live')
+    ].filter(Boolean).map((s) => `<span>${escapeHtml(s)}</span>`).join('');
+    const lt = localClock(w.utc_offset_seconds, true);
+    $('#rTime').textContent = lt.time + (isKoNow() ? ' 현지' : ' local');
+    $('#rDate').textContent = lt.date.replace(/-/g, '.');
+  }
+
+  function renderExplore() {
+    $('#exploreList').innerHTML = EXPLORE.map((e) => `
+      <li><a href="${e.url}" target="_blank" rel="noopener">
+        <span class="ei">${e.ico}</span>
+        <span class="et"><b>${escapeHtml(isKoNow() ? e.ko : e.en)}</b><span>${escapeHtml(isKoNow() ? e.descKo : e.descEn)}</span></span>
+      </a></li>`).join('');
+  }
+
+  /* =====================================================================
+     8. Teleport
+     ===================================================================== */
+  let teleportSeq = 0;
+  async function teleport() {
+    const pool = PLACES.filter((p) => !state.place || Math.abs(p.lat - state.place.lat) > 0.5 || Math.abs(p.lon - state.place.lon) > 0.5);
+    const p = pool[Math.floor(Math.random() * pool.length)] || PLACES[0];
+    const seq = ++teleportSeq;
+    state.teleport = { place: p, loading: true };
+    const card = $('#teleportCard');
+    card.classList.remove('hidden');
+    $('#tpName').textContent = isKoNow() ? p.ko : p.en;
+    $('#tpCountry').textContent = countryName(p);
+    $('#tpTemp').textContent = '—';
+    $('#tpTime').textContent = t('tp_loading');
+    $('#tpCond').textContent = isKoNow() ? p.vibeKo : p.vibeEn;
+    flyTo(p.lat, p.lon);
+    try {
+      const w = await getJSON(forecastUrlShort(p), 12000);
+      if (seq !== teleportSeq) return;
+      state.teleport = { place: p, loading: false, weather: w };
+      const lt = localClock(w.utc_offset_seconds, true);
+      const temp = w.current.temperature_2m;
+      $('#tpTemp').textContent = round1(temp) + '°';
+      $('#tpTime').textContent = lt.time + (isKoNow() ? ' 현지' : ' local');
+      const code = w.current.weather_code;
+      const night = isNightAt(w.current.time, w);
+      const vibe = night ? (isKoNow() ? '지금 이곳은 밤' : 'It’s night here') : (isKoNow() ? '지금 이곳은 낮' : 'It’s daytime here');
+      $('#tpCond').textContent = `${condText(code)} · ${vibe} · ${isKoNow() ? p.vibeKo : p.vibeEn}`;
+      toast(t('teleport_done') + ' · ' + (isKoNow() ? p.ko : p.en));
+      DIAG.lastTeleport = p.ko;
+    } catch (err) {
+      if (seq !== teleportSeq) return;
+      DIAG.errors.push('teleport: ' + err.message);
+      $('#tpTemp').textContent = '—';
+      $('#tpTime').textContent = t('tp_fail');
+    }
+  }
+
+  /* =====================================================================
+     9. Rewarded unlock
+     ===================================================================== */
+  let rwTimer = null, rwAction = null, rwKey = null, rwLeft = 0;
+  const REWARD_SECONDS = 5; // PROTOTYPE: 5s. PRODUCTION: 15s sponsored / AdSense Rewarded.
+  const RW_META = {
+    shot: { icon: '📸', titleKo: '고화질 지구본 스샷', titleEn: 'High-res globe shot' },
+    play: { icon: '▶️', titleKo: '48시간 예보 재생', titleEn: '48h forecast playback' },
+    reels: { icon: '📱', titleKo: '9:16 릴스 뷰', titleEn: '9:16 reels view' }
+  };
+
+  function requireUnlock(key, action) {
+    if (state.unlocked[key]) { action(); return; }
+    openReward(key, action);
+  }
+
+  function openReward(key, action) {
+    rwKey = key; rwAction = action;
+    const meta = RW_META[key];
+    $('#rwIcon').textContent = meta.icon;
+    $('#rwTitle').textContent = isKoNow() ? meta.titleKo + ' 잠금 해제' : 'Unlock: ' + meta.titleEn;
+    $('#rwDesc').textContent = isKoNow()
+      ? '15초 스폰서 광고를 보면 이번 세션 동안 무료로 사용할 수 있어요. (프로토타입 5초)'
+      : 'Watch a 15s sponsor ad to use it free for this session. (5s in this prototype)';
+    $('#rwCta').disabled = true;
+    $('#rwCta').textContent = t('rw_wait');
+    $('#rewardModal').classList.remove('hidden');
+    $('#rewardModal').setAttribute('aria-hidden', 'false');
+    clearInterval(rwTimer);
+    const endAt = Date.now() + REWARD_SECONDS * 1000;   // wall-clock anchored
+    paintReward(0);
+    rwTimer = setInterval(() => {
+      rwLeft = Math.max(0, (endAt - Date.now()) / 1000);
+      const pct = 1 - rwLeft / REWARD_SECONDS;
+      paintReward(pct);
+      if (rwLeft <= 0) {
+        clearInterval(rwTimer); rwTimer = null;
+        $('#rwCta').disabled = false;
+        $('#rwCta').textContent = t('rw_cta');
+        $('#rwSec').textContent = '✓';
+        $('#rwBar').style.width = '100%';
+      }
+    }, 100);
+  }
+  function paintReward(pct) {
+    $('#rwBar').style.width = (pct * 100).toFixed(1) + '%';
+    const off = 238.8 * (1 - pct);
+    const ring = $('#rwRing'); if (ring) ring.setAttribute('stroke-dashoffset', off.toFixed(1));
+    if (!rwTimer) return;
+    $('#rwSec').textContent = Math.max(0, Math.ceil(rwLeft));
+  }
+  function closeReward(cancel) {
+    clearInterval(rwTimer); rwTimer = null;
+    $('#rewardModal').classList.add('hidden');
+    $('#rewardModal').setAttribute('aria-hidden', 'true');
+    if (cancel) { rwAction = null; rwKey = null; }
+  }
+  function confirmReward() {
+    if (!rwKey) return;
+    state.unlocked[rwKey] = true;
+    const act = rwAction;
+    closeReward(false);
+    rwAction = null; rwKey = null;
+    toast(t('unlocked'));
+    if (act) setTimeout(act, 120);
+  }
+
+  /* =====================================================================
+     10. Timeline playback
+     ===================================================================== */
+  function togglePlay() {
+    if (state.playing) { stopPlay(); return; }
+    state.playing = true;
+    const btn = $('#playBtn');
+    btn.classList.add('playing');
+    btn.innerHTML = '⏸ <span>' + (isKoNow() ? '일시정지' : 'Pause') + '</span>';
+    let last = 0;
+    const step = (ts) => {
+      if (!state.playing) return;
+      if (ts - last > 420) {
+        last = ts;
+        state.offset = (state.offset + 1) % 48;
+        renderTimeline();
+        renderNow();
+      }
+      state.playTimer = requestAnimationFrame(step);
+    };
+    state.playTimer = requestAnimationFrame(step);
+    toast(isKoNow() ? '48시간 예보를 재생합니다' : 'Playing the 48h forecast');
+  }
+  function stopPlay() {
+    state.playing = false;
+    if (state.playTimer) cancelAnimationFrame(state.playTimer);
+    const btn = $('#playBtn');
+    btn.classList.remove('playing');
+    btn.innerHTML = '▶ <span>' + t('play') + '</span>';
+  }
+
+  /* =====================================================================
+     11. Screenshot / poster
+     ===================================================================== */
+  async function captureShot() {
+    if (!state.weather) { toast(isKoNow() ? '날씨 데이터를 먼저 불러올게요' : 'Wait for the weather data first'); return; }
+    if (captureShot._busy) return;
+    captureShot._busy = true;
+    const btns = [$('#shotBtn'), $('#reelsShotBtn')];
+    btns.forEach((b) => { if (b) { b.dataset.label = b.innerHTML; b.disabled = true; b.style.opacity = '.6'; b.innerHTML = '⏳ ' + (isKoNow() ? '저장 중…' : 'Saving…'); } });
+    const done = () => { captureShot._busy = false; btns.forEach((b) => { if (b) { b.disabled = false; b.style.opacity = ''; b.innerHTML = b.dataset.label || b.innerHTML; } }); };
+    toast(isKoNow() ? '4K 포스터를 만드는 중…' : 'Rendering your 4K poster…');
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+    const reels = state.reels;
+    const W = reels ? 2160 : 3840, H = reels ? 3840 : 2160;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    drawPoster(ctx, W, H, reels);
+    cv.toBlob((blob) => {
+      if (!blob) { toast(t('shot_fail')); done(); return; }
+      DIAG.lastShot = { w: W, h: H, bytes: blob.size, at: Date.now() };
+      DIAG.lastShotCanvas = cv;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'earth-live-' + String(placeName(state.place)).replace(/\s+/g, '-') + '-' + stamp() + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast(t('shot_ok'));
+      done();
+    }, 'image/png');
+  }
+  function stamp() {
+    const d = new Date();
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' +
+      String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function drawPoster(ctx, W, H, reels) {
+    const w = state.weather;
+    const k = reels ? W / 1080 : W / 1920;          // design units → pixels
+    const F = (px, wt) => `${wt || 700} ${Math.round(px * k)}px "Noto Sans KR","Noto Sans CJK KR","Pretendard",sans-serif`;
+    const N = (px, wt) => `${wt || 700} ${Math.round(px * k)}px "Outfit","Noto Sans KR",sans-serif`;
+    const pad = (reels ? 54 : 96) * k;
+
+    // --- background -------------------------------------------------
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#050a14'); bg.addColorStop(0.55, '#071223'); bg.addColorStop(1, '#0a0f1e');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    // --- live globe frame ------------------------------------------
+    if (globe && globe.renderer) {
+      try {
+        const r = globe.renderer();
+        const sc = globe.scene ? globe.scene() : null, cam = globe.camera ? globe.camera() : null;
+        if (sc && cam) r.render(sc, cam);
+        const src = r.domElement;
+        const s = Math.max(W / src.width, H / src.height);
+        ctx.drawImage(src, (W - src.width * s) / 2, (H - src.height * s) / 2, src.width * s, src.height * s);
+      } catch (e) { DIAG.errors.push('poster: ' + e.message); }
+    }
+
+    // --- readability gradients -------------------------------------
+    const top = ctx.createLinearGradient(0, 0, 0, H * 0.40);
+    top.addColorStop(0, 'rgba(3,6,12,.9)'); top.addColorStop(1, 'rgba(3,6,12,0)');
+    ctx.fillStyle = top; ctx.fillRect(0, 0, W, H * 0.40);
+    const bot = ctx.createLinearGradient(0, H * 0.38, 0, H);
+    bot.addColorStop(0, 'rgba(3,6,12,0)'); bot.addColorStop(0.6, 'rgba(3,6,12,.78)'); bot.addColorStop(1, 'rgba(3,6,12,.96)');
+    ctx.fillStyle = bot; ctx.fillRect(0, H * 0.38, W, H * 0.62);
+
+    // --- header -----------------------------------------------------
+    const headY = (reels ? 168 : 96) * k;
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = N(reels ? 30 : 30, 800);
+    ctx.fillStyle = '#eaf6ff';
+    ctx.fillText('EARTH·LIVE', pad, headY);
+    const brandW = ctx.measureText('EARTH·LIVE').width;
+    ctx.fillStyle = '#3fe0ff';
+    ctx.fillText(' KOREA', pad + brandW, headY);
+    ctx.font = F(reels ? 16 : 16, 500);
+    ctx.fillStyle = 'rgba(185,210,236,.82)';
+    ctx.fillText(isKoNow() ? '실시간 지구 관제 · LIVE EARTH' : 'LIVE EARTH CONSOLE', pad, headY + 30 * k);
+
+    // live + clock (top right)
+    const lt = localClock(w.utc_offset_seconds, true);
+    ctx.textAlign = 'right';
+    ctx.font = N(reels ? 20 : 20, 700);
+    ctx.fillStyle = 'rgba(210,235,255,.92)';
+    ctx.fillText(lt.date.replace(/-/g, '.') + '  ' + lt.time, W - pad, headY);
+    ctx.font = F(reels ? 14 : 14, 700);
+    ctx.fillStyle = '#ff8fa8';
+    ctx.fillText('● LIVE', W - pad, headY + 30 * k);
+    ctx.textAlign = 'left';
+
+    // --- main block -------------------------------------------------
+    const anchor = H * (reels ? 0.62 : 0.425);
+    const city = placeName(state.place);
+    const idx = hourIndex();
+    const isNow = state.offset === 0;
+    const temp = isNow ? w.current.temperature_2m : hv('temperature_2m', idx);
+    const code = isNow ? w.current.weather_code : (uvCodeAt(idx) || w.current.weather_code);
+
+    ctx.font = F(reels ? 46 : 46, 900);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(city, pad, anchor);
+
+    const tstr = (temp == null ? '--' : round1(temp));
+    ctx.font = N(reels ? 152 : 152, 700);
+    const grad = ctx.createLinearGradient(0, anchor, 0, anchor + 160 * k);
+    grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.7, '#a9e6ff'); grad.addColorStop(1, '#6fc2f0');
+    ctx.fillStyle = grad;
+    ctx.fillText(tstr, pad, anchor + 148 * k);
+    const tw = ctx.measureText(tstr).width;
+    ctx.font = N(reels ? 62 : 62, 500);
+    ctx.fillStyle = 'rgba(175,220,248,.92)';
+    ctx.fillText('°C', pad + tw + 6 * k, anchor + 146 * k);
+
+    ctx.font = F(reels ? 26 : 26, 700);
+    ctx.fillStyle = '#dceafb';
+    ctx.fillText(condText(code), pad, anchor + 198 * k);
+    ctx.font = F(reels ? 18 : 18, 500);
+    ctx.fillStyle = 'rgba(150,180,212,.92)';
+    ctx.fillText(placeRegion(state.place), pad, anchor + 228 * k);
+
+    // chips
+    const air = state.air && state.air.current ? state.air.current : null;
+    const chips = [
+      (isKoNow() ? '미세먼지 ' : 'PM2.5 ') + (air && air.pm2_5 != null ? round1(air.pm2_5) : '—'),
+      (isKoNow() ? '바람 ' : 'Wind ') + round1(isNow ? w.current.wind_speed_10m : hv('wind_speed_10m', idx)) + ' km/h',
+      (isKoNow() ? '강수 ' : 'Rain ') + Math.round(hv('precipitation_probability', idx) || 0) + '%',
+      (isKoNow() ? '체감 ' : 'Feels ') + round1(w.current.apparent_temperature) + '°'
+    ];
+    const chipY = anchor + 262 * k;
+    const chipH = 34 * k;
+    let cx = pad;
+    ctx.font = F(reels ? 16 : 16, 700);
+    chips.forEach((c) => {
+      const cw = ctx.measureText(c).width + 24 * k;
+      ctx.fillStyle = 'rgba(8,20,34,.66)';
+      roundRect(ctx, cx, chipY, cw, chipH, chipH / 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(130,215,255,.34)'; ctx.lineWidth = 1.2 * k; ctx.stroke();
+      ctx.fillStyle = '#d9f2ff';
+      ctx.fillText(c, cx + 12 * k, chipY + chipH * 0.68);
+      cx += cw + 8 * k;
+    });
+
+    // --- footer -----------------------------------------------------
+    const fy = H - (reels ? 240 : 58) * k;
+    ctx.font = F(reels ? 15 : 15, 500);
+    ctx.fillStyle = 'rgba(160,190,220,.72)';
+    ctx.fillText('Open-Meteo · USGS · NASA · WhereTheISS', pad, fy);
+    ctx.textAlign = 'right';
+    ctx.font = N(reels ? 17 : 17, 700);
+    ctx.fillStyle = 'rgba(200,226,250,.92)';
+    ctx.fillText(lt.date + '  ' + lt.time, W - pad, fy);
+    ctx.font = F(reels ? 13 : 13, 600);
+    ctx.fillStyle = 'rgba(130,160,190,.7)';
+    ctx.fillText('tjsgur0916-droid.github.io  ·  ' + (reels ? '9:16 REELS' : 'LIVE POSTER'), W - pad, fy + 24 * k);
+    ctx.textAlign = 'left';
+  }
+
+  // QA hooks (exposed only for local testing; no user data)
+  DIAG.api = { captureShot: () => captureShot(), setReels: (v) => setReels(v), teleport, togglePlay, state };
+
+  /* =====================================================================
+     12. Reels mode
+     ===================================================================== */
+  function setReels(on) {
+    state.reels = on;
+    document.body.classList.toggle('reels', on);
+    if (on) {
+      stopPlay();
+      pauseRotate(0);
+      $('#reelsHint').style.opacity = '1';
+      setTimeout(() => { $('#reelsHint').style.opacity = '0'; }, 5200);
+      setTimeout(() => { resizeGlobe(); flyTo(state.place.lat, state.place.lon); renderReelsUI(); }, 60);
+    } else {
+      document.body.classList.remove('guides');
+      setTimeout(() => { resizeGlobe(); flyTo(state.place.lat, state.place.lon); }, 60);
+      pauseRotate(20000);
+    }
+  }
+
+  /* =====================================================================
+     13. Search
+     ===================================================================== */
+  let searchTimer = null, searchSeq = 0;
+  function onSearchInput() {
+    const v = $('#searchInput').value.trim();
+    clearTimeout(searchTimer);
+    if (v.length < 1) { $('#searchResults').classList.add('hidden'); return; }
+    searchTimer = setTimeout(() => runSearch(v), 350);
+  }
+  async function runSearch(v) {
+    const seq = ++searchSeq;
+    $('#searchSpin').style.display = 'block';
+    try {
+      const url = 'https://geocoding-api.open-meteo.com/v1/search?' + q({ name: v, count: 6, language: isKoNow() ? 'ko' : 'en', format: 'json' });
+      const data = await getJSON(url, 9000);
+      if (seq !== searchSeq) return;
+      const box = $('#searchResults');
+      const list = (data.results || []).filter((r) => r.latitude != null);
+      if (!list.length) { box.innerHTML = `<div class="empty">${t('search_empty')}</div>`; box.classList.remove('hidden'); return; }
+      box.innerHTML = list.map((r, i) => `
+        <div data-i="${i}"><b>${escapeHtml(r.name)}</b><span>${escapeHtml([r.admin1, r.country].filter(Boolean).join(' · '))}</span></div>`).join('');
+      box.classList.remove('hidden');
+      box.querySelectorAll('[data-i]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const r = list[+el.dataset.i];
+          const place = {
+            ko: r.name, en: r.name, name: r.name, lat: r.latitude, lon: r.longitude, cc: r.country_code,
+            regionKo: [r.admin1, r.country].filter(Boolean).join(' · '),
+            regionEn: [r.admin1, r.country].filter(Boolean).join(' · '),
+            custom: true
+          };
+          box.classList.add('hidden');
+          $('#searchInput').value = '';
+          selectPlace(place);
+        });
+      });
+    } catch (e) {
+      if (seq === searchSeq) { $('#searchResults').innerHTML = `<div class="empty">${t('search_fail')}</div>`; $('#searchResults').classList.remove('hidden'); }
+    } finally {
+      if (seq === searchSeq) $('#searchSpin').style.display = 'none';
+    }
+  }
+
+  function pickPoint(lat, lng) {
+    const place = {
+      ko: `${lat.toFixed(2)}°, ${lng.toFixed(2)}°`, en: `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lng).toFixed(2)}°${lng >= 0 ? 'E' : 'W'}`,
+      name: 'Custom point', lat, lon: lng, cc: '', custom: true,
+      regionKo: isKoNow() ? '지구본에서 직접 고른 지점' : 'Picked on the globe',
+      regionEn: 'Picked on the globe'
+    };
+    selectPlace(place, { fly: false });
+    if (globe) globe.pointOfView({ lat, lng, altitude: state.reels ? 2.15 : 1.3 }, 1200);
+    toast(isKoNow() ? '이 지점의 날씨를 불러왔어요' : 'Loaded weather for this point');
+  }
+
+  /* =====================================================================
+     14. Batch city temps
+     ===================================================================== */
+  async function loadCityTemps() {
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?' + q({
+        latitude: CITIES.map((c) => c.lat).join(','),
+        longitude: CITIES.map((c) => c.lon).join(','),
+        current: 'temperature_2m,weather_code',
+        timezone: 'auto'
+      });
+      const data = await getJSON(url, 12000);
+      const arr = Array.isArray(data) ? data : [data];
+      arr.forEach((d, i) => {
+        if (CITIES[i] && d && d.current) state.cityTemps[CITIES[i].id] = { t: d.current.temperature_2m, code: d.current.weather_code };
+      });
+      rebuildGlobe();
+    } catch (e) {
+      DIAG.errors.push('cityTemps: ' + e.message);
+    }
+  }
+
+  /* =====================================================================
+     15. Live feeds
+     ===================================================================== */
+  async function loadQuakes() {
+    try {
+      const d = await getJSON('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson', 14000);
+      state.quakes = d;
+      renderQuakes(); renderTicker(); rebuildGlobe();
+    } catch (e) {
+      DIAG.errors.push('quakes: ' + e.message);
+      renderQuakes();
+    }
+  }
+  async function loadISS() {
+    try {
+      const d = await getJSON('https://api.wheretheiss.at/v1/satellites/25544', 16000);
+      if (d && d.latitude != null) {
+        state.iss = d; renderISS(); renderTicker();
+        // Move only the ISS marker so the arc/dash animations do not restart.
+        const p = (state.pts || []).find((x) => x.kind === 'iss');
+        const rg = (state.rings || []).find((x) => x.kind === 'iss');
+        if (p && rg && globe) {
+          p.lat = d.latitude; p.lng = d.longitude;
+          rg.lat = d.latitude; rg.lng = d.longitude;
+          globe.pointsData(state.pts); globe.ringsData(state.rings);
+          rebuildPills();
+        } else { rebuildGlobe(); }
+      }
+    } catch (e) {
+      DIAG.errors.push('iss: ' + e.message);
+    }
+  }
+
+  /* =====================================================================
+     16. Wiring
+     ===================================================================== */
+  function applyLang() {
+    document.documentElement.lang = LANG;
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+    document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === LANG));
+    renderChips(); renderNow(); renderIndices(); renderTimeline(); renderQuakes(); renderISS();
+    renderAffiliate(); renderTicker(); renderExplore(); renderReelsUI();
+    if (state.teleport && !state.teleport.loading) { /* keep card as-is */ }
+    const btn = $('#playBtn');
+    btn.innerHTML = state.playing
+      ? '⏸ <span>' + (isKoNow() ? '일시정지' : 'Pause') + '</span>'
+      : '▶ <span>' + t('play') + '</span>';
+  }
+
+  function bind() {
+    document.querySelectorAll('.lang button').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (LANG === b.dataset.lang) return;
+        LANG = b.dataset.lang;
+        try { localStorage.setItem('el.lang', LANG); } catch (e) {}
+        applyLang();
+        if (state.place) selectPlace(state.place, { fly: false });
+      });
+    });
+
+    $('#searchInput').addEventListener('input', onSearchInput);
+    $('#searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const first = $('#searchResults [data-i]'); if (first) first.click(); } });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.searchbox')) $('#searchResults').classList.add('hidden');
+    });
+
+    $('#tlSlider').addEventListener('input', (e) => {
+      state.offset = +e.target.value;
+      renderTimeline(); renderNow();
+    });
+
+    $('#playBtn').addEventListener('click', () => {
+      if (state.playing) { stopPlay(); return; }
+      requireUnlock('play', togglePlay);
+    });
+
+    $('#shotBtn').addEventListener('click', () => requireUnlock('shot', captureShot));
+    $('#reelsShotBtn').addEventListener('click', () => requireUnlock('shot', captureShot));
+
+    $('#reelsBtn').addEventListener('click', () => {
+      if (state.reels) { setReels(false); return; }
+      requireUnlock('reels', () => { setReels(true); toast(isKoNow() ? '9:16 릴스 뷰' : '9:16 reels view'); });
+    });
+    $('#reelsExit').addEventListener('click', () => setReels(false));
+    $('#reelsGuideBtn').addEventListener('click', () => document.body.classList.toggle('guides'));
+
+    $('#teleportBtn').addEventListener('click', teleport);
+    $('#tpAgain').addEventListener('click', teleport);
+    $('#tpClose').addEventListener('click', () => $('#teleportCard').classList.add('hidden'));
+    $('#tpGo').addEventListener('click', () => {
+      const tp = state.teleport;
+      if (!tp) return;
+      const p = tp.place;
+      $('#teleportCard').classList.add('hidden');
+      selectPlace({
+        ko: p.ko, en: p.en, name: p.en, lat: p.lat, lon: p.lon, cc: p.cc,
+        regionKo: `${p.countryKo} · ${p.ko}`, regionEn: `${p.countryEn} · ${p.en}`, custom: true
+      });
+    });
+
+    $('#exploreBtn').addEventListener('click', () => $('#exploreDrawer').classList.toggle('hidden'));
+    const eb2 = $('#exploreBtn2');
+    if (eb2) eb2.addEventListener('click', () => $('#exploreDrawer').classList.toggle('hidden'));
+
+    document.querySelectorAll('[data-layer]').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        const key = sw.dataset.layer;
+        state.layers[key] = !state.layers[key];
+        sw.classList.toggle('on', state.layers[key]);
+        if (key === 'rotate' && globe) {
+          globe.controls().autoRotate = state.layers.rotate;
+          return;
+        }
+        rebuildGlobe();
+      });
+    });
+
+    $('#rwClose').addEventListener('click', () => closeReward(true));
+    $('#rwCta').addEventListener('click', confirmReward);
+    $('#rewardModal').addEventListener('click', (e) => { if (e.target.id === 'rewardModal') closeReward(true); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!$('#rewardModal').classList.contains('hidden')) closeReward(true);
+        if (state.reels) setReels(false);
+        $('#exploreDrawer').classList.add('hidden');
+      }
+      if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('#playBtn').click(); }
+    });
+  }
+
+  /* clock */
+  function tickClock() {
+    const d = new Date(Date.now() + 9 * 3600e3);
+    $('#tickerClock').textContent =
+      String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ':' + String(d.getUTCSeconds()).padStart(2, '0') + ' KST';
+  }
+
+  /* boot */
+  function boot() {
+    renderExplore();
+    bind();
+    renderChips();
+    initGlobe();
+    const seoul = CITIES[0];
+    state.place = seoul;
+    selectPlace(seoul, { fly: false });
+    loadCityTemps();
+    loadQuakes();
+    loadISS();
+    tickClock();
+    setInterval(tickClock, 1000);
+    setInterval(loadISS, 10000);
+    setInterval(loadQuakes, 600000);
+    applyLang();
+
+    // periodic affordance: nudge the timeline only when idle & free
+    DIAG.bootedAt = Date.now();
+    console.log('[earth-live] booted', DIAG.globeReady ? 'globe ok' : 'globe failed');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
