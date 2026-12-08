@@ -2484,28 +2484,22 @@ if (!window.Globe) {
     try {
       const scene = globe.scene();
       const globeMat = globe.globeMaterial();
-      let base = null;
+      let base = null, basicCtor = null;
       scene.traverse((o) => {
-        if (base || !o.isMesh || !o.geometry || !/Sphere/i.test(o.geometry.type || '')) return;
+        if (!o.isMesh || !o.geometry || !/Sphere/i.test(o.geometry.type || '')) return;
         const rad = (o.geometry.parameters && o.geometry.parameters.radius) || 0;
-        if (o.material === globeMat) base = o;
-        else if (!base && rad > 50 && rad < 1000 && o.material && o.material.map) base = o;
+        if (!base && o.material === globeMat) base = o;
+        if (!basicCtor && rad > 50 && rad < 1000 && o.material && o.material.type === 'MeshBasicMaterial') {
+          basicCtor = o.material.constructor;
+        }
       });
       if (!base || !base.parent) return null;
+      const M = basicCtor || (base.material && base.material.constructor);
+      if (!M) return null;
       const mesh = base.clone();
-      mesh.material = base.material.clone();
-      const m = mesh.material;
-      m.map = tex;                                   // alpha comes from the canvas
-      if (m.color && m.color.setHex) m.color.setHex(0x000000);
-      if (m.emissive && m.emissive.setHex) {         // self-lit so the layer keeps its colours
-        m.emissive.setHex(0xffffff);
-        if ('emissiveMap' in m) m.emissiveMap = tex;
-      }
-      if (m.specular && m.specular.setHex) m.specular.setHex(0x000000);
-      m.transparent = true;
-      m.depthWrite = false;
-      m.alphaTest = 0.004;
-      m.needsUpdate = true;
+      mesh.material = new M({ map: tex, transparent: true, depthWrite: false, opacity: 1 });
+      mesh.material.alphaTest = 0.004;
+      mesh.material.needsUpdate = true;
       mesh.scale.multiplyScalar(alt);
       mesh.renderOrder = order;
       mesh.frustumCulled = false;
