@@ -1156,7 +1156,7 @@ if (!window.Globe) {
         .showAtmosphere(true)
         .atmosphereColor('#4aa8ff')
         .atmosphereAltitude(0.23)
-        .arcAltitudeAutoScale(0.42)
+        .arcAltitudeAutoScale(0.3)
         .arcsTransitionDuration(600)
         .pointsTransitionDuration(500);
 
@@ -2345,27 +2345,26 @@ if (!window.Globe) {
     if (quakeLoading) return;
     quakeLoading = true;
     renderQuakes();
-    try {
-      let d = null;
-      try {
-        d = await getJSON(QUAKE_FEED.all, 18000);
-        state.quakeFeed = 'all';
-      } catch (e1) {
-        DIAG.errors.push('quakes(all): ' + e1.message);
-        d = await getJSON(QUAKE_FEED.m45, 14000);
-        state.quakeFeed = 'm45';
-      }
-      state.quakes = d;
+    let done = false;
+    const use = (d, feed) => {
+      if (done || !d || !d.features) return;
+      done = true;
       quakeLoading = false;
+      state.quakes = d; state.quakeFeed = feed;
       renderQuakes(); renderTicker(); rebuildGlobe();
-      return;
-    } catch (e) {
-      DIAG.errors.push('quakes: ' + e.message);
-      state.quakes = null;
-      state.quakeFeed = null;
-    }
-    quakeLoading = false;
-    renderQuakes();
+    };
+    const upgrade = (d) => {
+      if (done || !d || !d.features) return;
+      state.quakes = d; state.quakeFeed = 'all';
+      renderQuakes(); renderTicker(); rebuildGlobe();
+    };
+    // 작은 피드(M4.5+ 24h)를 먼저 받아 바로 그리고, 전체 피드가 오면 교체한다.
+    const fast = getJSON(QUAKE_FEED.m45, 9000).then((d) => use(d, 'm45'))
+      .catch((e) => { DIAG.errors.push('quakes(m45): ' + e.message); });
+    const full = getJSON(QUAKE_FEED.all, 20000).then((d) => (done ? upgrade(d) : use(d, 'all')))
+      .catch((e) => { DIAG.errors.push('quakes(all): ' + e.message); });
+    await Promise.all([fast, full]);
+    if (!state.quakes) { quakeLoading = false; renderQuakes(); }
   }
   async function loadISS() {
     try {
