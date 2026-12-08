@@ -33,7 +33,7 @@
     <button id="pin">pinch-in ×6</button><button id="pout">pinch-out ×6</button>
   </div>
   <div class="row">
-    <button id="goSeoul">서울</button><button id="goYeosu">여수</button>
+    <button id="goSeoul">서울</button><button id="goYeosu">여수</button><button id="goDeep">서울근접0.15</button>
     <button id="reset">초기</button><button id="clr">log clear</button>
   </div>
   <div id="log"></div>
@@ -70,7 +70,8 @@
   try{(g.lights()||[]).forEach(l=>{if(l.isAmbientLight)l.intensity=Math.max(l.intensity||0,1.2);
       if(l.isDirectionalLight)l.intensity=Math.max(l.intensity||0,1.15);});}catch(e){}
   const c=g.controls();
-  c.autoRotate=false;c.enablePan=false;c.minDistance=140;c.maxDistance=620;
+  c.autoRotate=false;c.enablePan=false;c.minDistance=110;c.maxDistance=620;
+  if(g.globeCurvatureResolution) g.globeCurvatureResolution(2);
   if('zoomSpeed' in c) c.zoomSpeed=0.9;
   if('enableDamping' in c) c.enableDamping=true;
 
@@ -142,6 +143,7 @@
   function go(lat,lng,alt){g.pointOfView({lat,lng,altitude:alt},0);setTimeout(readout,200);}
   document.getElementById('goSeoul').onclick=()=>go(37.5665,126.9780,0.42);
   document.getElementById('goYeosu').onclick=()=>go(34.7604,127.6622,0.42);
+  document.getElementById('goDeep').onclick=()=>go(37.5665,126.9780,0.15);
   document.getElementById('reset').onclick=()=>go(35.6,129.0,1.82);
 
   setMode('texture');
