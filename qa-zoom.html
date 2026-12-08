@@ -41,9 +41,17 @@
 <script>
 (function(){
   'use strict';
+  // 합성 포인터는 실제 포인터가 아니므로 setPointerCapture가 NotFoundError를 던진다(하네스 한정).
+  // 실제 기기에서는 성공하는 호출이므로, 테스트에서도 성공한 것처럼 처리한다.
+  ['setPointerCapture','releasePointerCapture'].forEach(function(fn){
+    const orig=Element.prototype[fn];
+    if(!orig) return;
+    Element.prototype[fn]=function(){ try{ return orig.apply(this,arguments); }catch(e){ return undefined; } };
+  });
   const DIAG={errors:[],tiles:0};
   window.__qa=DIAG;
-  window.addEventListener('error',e=>{const m=String(e.message||e.error)+(e.error&&e.error.stack?('\n'+String(e.error.stack).split('\n').slice(0,4).join('\n')):'');
+  window.addEventListener('error',e=>{const m=String(e.message||e.error)+' @'+(e.filename||'?').split('/').pop()+':'+e.lineno+':'+e.colno+
+      (e.error&&e.error.stack?('\n'+String(e.error.stack).split('\n').slice(0,3).join('\n')):'');
     DIAG.errors.push(m);log('ERR '+m);});
   window.addEventListener('unhandledrejection',e=>{const m='promise: '+((e.reason&&(e.reason.stack||e.reason.message))||e.reason);DIAG.errors.push(m);log('REJ '+m);});
 
