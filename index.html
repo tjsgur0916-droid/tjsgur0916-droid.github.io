@@ -2483,9 +2483,13 @@ if (!window.Globe) {
   function attachOverlay(tex, alt, order) {
     try {
       const scene = globe.scene();
+      const globeMat = globe.globeMaterial();
       let base = null;
       scene.traverse((o) => {
-        if (!base && o.isMesh && o.geometry && /Sphere/i.test(o.geometry.type || '')) base = o;
+        if (base || !o.isMesh || !o.geometry || !/Sphere/i.test(o.geometry.type || '')) return;
+        const rad = (o.geometry.parameters && o.geometry.parameters.radius) || 0;
+        if (o.material === globeMat) base = o;
+        else if (!base && rad > 50 && rad < 1000 && o.material && o.material.map) base = o;
       });
       if (!base || !base.parent) return null;
       const mesh = base.clone();
@@ -2564,6 +2568,7 @@ if (!window.Globe) {
     RV.time = last.time;
     RV.at = Date.now();
     RV.frames = past.length;
+    if (isKoNow()) showNote('레이더 이미지 받는 중…'); else showNote('Fetching radar tiles…');
     return true;
   }
 
