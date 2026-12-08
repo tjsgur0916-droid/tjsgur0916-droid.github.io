@@ -95,6 +95,7 @@ a{color:inherit;text-decoration:none}
 .brand-txt b{font-family:var(--num);font-weight:800;font-size:15px;letter-spacing:.12em}
 .brand-txt b span{color:var(--cyan)}
 .brand-txt small{font-size:10px;color:var(--mut);letter-spacing:.06em;margin-top:3px}
+.brand-txt small.sub-short{display:none}
 
 .searchbox{position:relative;flex:0 1 300px;min-width:150px}
 .searchbox input{width:100%;height:38px;padding:0 36px 0 34px;border-radius:12px;color:var(--txt);
@@ -136,8 +137,8 @@ a{color:inherit;text-decoration:none}
 .panel{position:fixed;top:156px;bottom:20px;width:344px;z-index:12;overflow-y:auto;overscroll-behavior:contain;
   display:flex;flex-direction:column;gap:12px;padding-bottom:8px;scrollbar-width:thin}
 .panel > *{flex:0 0 auto}
-#leftPanel{left:16px;top:152px}
-#rightPanel{right:16px;top:152px;width:306px}
+#leftPanel{left:16px;top:112px}
+#rightPanel{right:16px;top:112px;width:306px}
 .card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--r);
   box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(125%);padding:14px;position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(120,220,255,.35),transparent);opacity:.5}
@@ -298,44 +299,35 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 .trow{display:flex;gap:7px;margin-top:12px}
 .trow .btn{flex:1;height:32px;font-size:11.5px}
 
-/* ---------- explore drawer ---------- */
-.explore-inline{display:flex;align-items:center;gap:8px;width:100%;height:44px;padding:0 14px;border-radius:14px;
-  background:linear-gradient(135deg,rgba(63,224,255,.14),rgba(139,123,255,.14));border:1px solid rgba(120,220,255,.3);
-  color:#dff8ff;font-size:12.5px;font-weight:800;transition:.18s}
-.explore-inline:hover{border-color:rgba(120,220,255,.6);transform:translateY(-1px)}
-.explore-inline b{margin-left:auto;font-size:10.5px;color:#9ff0ff;background:rgba(63,224,255,.14);padding:2px 7px;border-radius:8px}
-#exploreBtn{display:none;position:fixed;right:16px;bottom:20px;z-index:22;height:40px;padding:0 15px;border-radius:14px;display:flex;align-items:center;gap:7px;
-  font-size:12.5px;font-weight:800;color:#dff8ff;background:linear-gradient(135deg,rgba(63,224,255,.22),rgba(139,123,255,.22));
-  border:1px solid rgba(120,220,255,.38);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
-#exploreBtn{display:none}
-#exploreBtn:hover{transform:translateY(-2px);border-color:rgba(120,220,255,.7)}
-#exploreDrawer{position:fixed;right:16px;bottom:70px;width:330px;max-height:min(70vh,560px);z-index:24;display:flex;flex-direction:column;
-  background:linear-gradient(180deg,rgba(13,21,36,.97),rgba(7,12,22,.97));border:1px solid var(--line);border-radius:20px;
-  box-shadow:0 30px 70px rgba(0,0,0,.6);backdrop-filter:blur(20px);overflow:hidden;animation:pop .3s ease}
-#exploreOverlay{position:fixed;inset:0;z-index:23;background:rgba(2,4,10,.55);backdrop-filter:blur(3px);
-  -webkit-backdrop-filter:blur(3px);cursor:pointer}
-#exploreDrawer header{position:relative;flex:0 0 auto;padding:14px 58px 10px 16px;border-bottom:1px solid var(--line-soft)}
-#exploreDrawer header b{font-size:14px;font-weight:800}
-#exploreDrawer header p{margin:4px 0 0;font-size:10.5px;color:var(--mut);line-height:1.4}
-#exploreClose{position:absolute;top:9px;right:9px;width:36px;height:36px;flex:0 0 36px;border-radius:50%;
-  display:grid;place-items:center;font-size:15px;font-weight:900;line-height:1;color:#eaf8ff;
-  background:rgba(63,224,255,.16);border:1px solid rgba(120,220,255,.45);cursor:pointer;z-index:3;
-  transition:.15s;-webkit-tap-highlight-color:transparent}
-#exploreClose:hover{background:rgba(63,224,255,.3);border-color:rgba(120,220,255,.8);transform:scale(1.05)}
-#exploreClose:active{transform:scale(.94)}
-#exploreClose:focus-visible{outline:2px solid #3fe0ff;outline-offset:2px}
-#exploreDrawer ul{list-style:none;margin:0;padding:8px;overflow-y:auto}
-#exploreDrawer li a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;transition:.15s}
-#exploreDrawer li a:hover{background:rgba(63,224,255,.09)}
-#exploreDrawer .ei{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;font-size:16px;
-  background:rgba(120,190,255,.09);border:1px solid rgba(120,190,255,.14)}
-#exploreDrawer .et b{display:block;font-size:12px;font-weight:800}
-#exploreDrawer .et span{display:block;font-size:10px;color:#7f96b6;margin-top:2px;line-height:1.3}
-#exploreDrawer footer{padding:9px 14px;font-size:9.5px;color:#5f7796;border-top:1px solid var(--line-soft)}
+/* ---------- globe legend (범례) ---------- */
+.gl-legend{position:fixed;left:368px;right:330px;bottom:14px;z-index:14;display:flex;flex-wrap:wrap;justify-content:center;
+  align-items:center;gap:4px 13px;padding:6px 14px;border-radius:999px;pointer-events:none;user-select:none;
+  background:rgba(6,12,22,.66);border:1px solid rgba(120,190,255,.16);box-shadow:0 10px 26px rgba(0,0,0,.35);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.gl-legend span{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#bcd2ea;white-space:nowrap;transition:opacity .2s}
+.gl-legend span i{font-style:normal;font-size:11px;line-height:1}
+.gl-legend span.off{opacity:.3}
+body.reels .gl-legend{display:none}
+#teleportCard:not(.hidden) ~ .gl-legend{opacity:0}
+@media(max-width:1180px){ .gl-legend{left:342px;right:312px} }
+
+/* ---------- globe loading ---------- */
+#globeLoad{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  color:#9dc4e8;font-size:11.5px;font-weight:600;letter-spacing:.02em;pointer-events:none;transition:opacity .45s}
+#globeLoad .gl-spin{width:34px;height:34px;border-radius:50%;border:2px solid rgba(120,200,255,.16);border-top-color:#3fe0ff;
+  animation:glspin .9s linear infinite}
+#globeLoad.gone{opacity:0}
+@keyframes glspin{to{transform:rotate(360deg)}}
+
+/* ---------- mobile panel header ---------- */
+#leftPanel .mhead{display:none}
+.eq-note{font-size:9.5px;color:#ffc46b;margin-top:6px}
+.eq-retry{margin-left:6px;font-size:10px;font-weight:800;color:#9ff0ff;background:rgba(63,224,255,.12);
+  border:1px solid rgba(120,220,255,.35);border-radius:8px;padding:2px 8px;cursor:pointer}
 
 /* ---------- reels mode ---------- */
-body.reels #topbar,body.reels #leftPanel,body.reels #rightPanel,body.reels #exploreBtn,
-body.reels #teleportCard,body.reels #mobileAnchor,body.reels .vignette{display:none !important}
+body.reels #topbar,body.reels #leftPanel,body.reels #rightPanel,
+body.reels #teleportCard,body.reels .vignette{display:none !important}
 body.reels{background:#02040a}
 body.reels #globeWrap{inset:auto;left:50%;top:50%;width:min(46.2vh,88vw);height:min(82.1vh,156.4vw);
   transform:translate(-50%,-50%);border-radius:22px;overflow:hidden;border:1px solid rgba(120,220,255,.28);
@@ -427,25 +419,44 @@ body.reels #reelsHint{display:block}
 @media(max-width:980px){
   .ad-top{display:none}
   #nav{height:auto;min-height:54px;flex-wrap:wrap;padding:8px 10px;row-gap:6px}
-  .brand-txt small{display:none}
+  .brand-txt small.sub-full{display:none}
+  .brand-txt small.sub-short{display:block;font-size:9px;letter-spacing:.02em;margin-top:2px;color:#8fa9c6}
   .chips{order:5;flex-basis:100%;}
   .searchbox{flex:1 1 140px}
   .nav-right .icon-btn span.txt{display:none}
   #topbar{position:fixed}
-  #leftPanel{left:8px;right:8px;top:auto;bottom:66px;width:auto;max-height:42vh;border-radius:20px 20px 0 0}
   #rightPanel{display:none}
-  #teleportCard{left:8px;right:8px;bottom:calc(42vh + 76px);width:auto}
   .card{padding:12px}
   .temp{font-size:54px}
-  #exploreBtn{display:flex;right:10px;top:auto;bottom:calc(42vh + 64px);height:34px;font-size:11.5px;padding:0 11px}
-  .explore-inline{display:none}
-  /* 모바일: 하단 시트로 펼치고 닫기 버튼은 헤더 우측 상단 고정 */
-  #exploreDrawer{left:8px;right:8px;bottom:8px;width:auto;max-height:min(78vh,640px);border-radius:20px;
-    padding-bottom:env(safe-area-inset-bottom)}
-  #exploreClose{top:10px;right:10px;width:44px;height:44px;font-size:18px}
-  #exploreDrawer header{padding:15px 66px 11px 16px}
-  .ad-anchor{display:flex}
-  #reelsBar{bottom:58px}
+
+  /* 모바일: 날씨·지진 패널은 기본 접힘 → 지구본이 크게 보임 */
+  #leftPanel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:min(72vh,620px);overflow:hidden;
+    border-radius:18px;transform:translateY(calc(100% - 54px));
+    transition:transform .3s cubic-bezier(.22,.8,.24,1);box-shadow:0 -8px 30px rgba(0,0,0,.5)}
+  #leftPanel.mopen{transform:none;overflow-y:auto}
+  #leftPanel .mhead{display:flex;position:sticky;top:0;z-index:3;height:54px;align-items:center;gap:8px;
+    padding:0 10px;background:linear-gradient(180deg,rgba(14,23,39,.99),rgba(11,18,31,.97));
+    border-bottom:1px solid var(--line-soft);border-radius:18px 18px 0 0}
+  #mSum{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;overflow:hidden;cursor:pointer}
+  #mSum .ml1{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
+  #mSum b{font-size:13px;font-weight:900;color:#eaf3ff}
+  #mSum em{font-style:normal;font-size:15px;font-weight:800;color:#dff8ff}
+  #mSum small{font-size:9.5px;color:#8fa9c6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #mSum .ml2{display:flex;align-items:center;gap:11px;font-size:9.5px;color:#8fa9c6;white-space:nowrap}
+  #mSum .ml2 i{font-style:normal;font-size:10px;margin-right:3px}
+  #mSum .ml2 b{font-size:10px;font-weight:800;color:#cfe6ff}
+  #mSum .ml2 .mq b{color:#ff9c9c}
+  #mToggle{height:34px;flex:0 0 auto;padding:0 12px;border-radius:11px;font-size:11px;font-weight:800;color:#dff8ff;
+    background:rgba(63,224,255,.12);border:1px solid rgba(120,220,255,.32);display:flex;align-items:center;gap:5px}
+  #leftPanel.mopen #mToggle{background:rgba(63,224,255,.22)}
+
+  /* 범례: 접힌 요약바 바로 위에 한 줄 */
+  .gl-legend{left:8px;right:8px;bottom:calc(54px + 8px + 8px);gap:4px 9px;padding:5px 9px;border-radius:12px}
+  .gl-legend span{font-size:9px}
+  .gl-legend span i{font-size:10px}
+  body.m-panel-open .gl-legend{display:none}
+  #teleportCard{left:8px;right:8px;bottom:calc(54px + 8px + 8px);width:auto}
+  #reelsBar{bottom:20px}
 }
 @media(max-width:640px){
   .brand-txt b{font-size:12.5px;letter-spacing:.08em}
@@ -463,6 +474,7 @@ body.reels #reelsHint{display:block}
 
 <!-- ============ 3D globe stage ============ -->
 <div id="globeWrap">
+  <div id="globeLoad"><i class="gl-spin"></i><span id="globeLoadTxt">지구본 불러오는 중…</span></div>
   <div id="globe"></div>
 
   <!-- 9:16 Reels studio overlay (inside the frame) -->
@@ -505,7 +517,8 @@ body.reels #reelsHint{display:block}
       <div class="brand-mark">🌍</div>
       <div class="brand-txt">
         <b>EARTH<span>LIVE</span></b>
-        <small data-i18n="brand_sub">실시간 지구 관제 · KOREA</small>
+        <small class="sub-full" data-i18n="brand_sub">지금 지구 위 날씨 · 실시간 지진 · ISS를 한눈에</small>
+        <small class="sub-short" data-i18n="brand_sub_short">지구 날씨 · 지진 · ISS 관제판</small>
       </div>
     </div>
 
@@ -527,24 +540,24 @@ body.reels #reelsHint{display:block}
       <button class="icon-btn accent" id="reelsBtn" title="9:16 view">📱 <span class="txt">9:16</span></button>
     </div>
   </div>
-
-  <!-- AdSense Slot: Top Leaderboard (responsive) -->
-  <!-- PRODUCTION:
-  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-       data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-  -->
-  <div class="ad-slot ad-top" aria-hidden="true">
-    <span class="ad-tag">AD</span>
-    <span class="ad-main" data-i18n="ad_top">광고 영역 · 970×90 / 반응형</span>
-    <span class="ad-sub" data-i18n="ad_sub">Google AdSense 슬롯 (승인 후 자동 표시)</span>
-  </div>
 </div>
 
 <div id="loadingBadge">⏳ <span data-i18n="loading">실시간 데이터 불러오는 중…</span></div>
 
 <!-- ============ left panel ============ -->
 <aside id="leftPanel" class="panel">
+
+  <!-- 모바일 전용 요약바 / 펼치기 토글 (≤980px) -->
+  <div class="mhead" id="mHead">
+    <span id="mSum" role="button" tabindex="0" aria-label="날씨·지진 펼치기">
+      <span class="ml1"><b id="mPlace">서울</b><em id="mTemp">--</em><small id="mCond">—</small></span>
+      <span class="ml2">
+        <span class="mq"><i>🌋</i><b id="mEq">—</b></span>
+        <span><i>🛰️</i><b id="mIss">—</b></span>
+      </span>
+    </span>
+    <button id="mToggle" type="button" aria-expanded="false" aria-controls="leftPanel">▲ <span id="mToggleTxt">날씨·지진</span></button>
+  </div>
 
   <section class="card now">
     <div class="now-top">
@@ -590,13 +603,6 @@ body.reels #reelsHint{display:block}
     </div>
   </section>
 
-  <!-- AdSense Slot: Left Sidebar (responsive display) -->
-  <div class="ad-slot ad-side" aria-hidden="true">
-    <span class="ad-tag">AD</span>
-    <span class="ad-main" data-i18n="ad_side">광고 영역 · 300×250</span>
-    <span class="ad-sub" data-i18n="ad_sub2">본문과 구분된 고정 슬롯</span>
-  </div>
-
   <a class="aff-mobile" href="https://litt.ly/gigs123" target="_blank" rel="sponsored noopener">
     ☔ <span data-i18n="aff_mobile">비·추위·미세먼지 맞춤 생활템 모아보기</span> →
   </a>
@@ -622,12 +628,24 @@ body.reels #reelsHint{display:block}
   <section class="card">
     <h3>🌋 <span data-i18n="quakes">실시간 지진</span><span class="tag"><b id="eqCount">—</b> <span data-i18n="per24">건 / 24h</span></span></h3>
     <div class="quake-list" id="quakeList"></div>
+    <div class="eq-note" id="eqFeedNote"></div>
     <div class="legend" style="margin-top:9px">
       <span><i style="background:#ff5b5b"></i>M6+</span>
       <span><i style="background:#ffb454"></i>M5</span>
       <span><i style="background:#ffe066"></i>M4</span>
       <span><i style="background:#63d2ff"></i>M&lt;4</span>
     </div>
+  </section>
+
+  <section class="card">
+    <h3>🛰️ <span data-i18n="iss">국제우주정거장</span><span class="tag" id="issUpdated">—</span></h3>
+    <div class="iss-grid">
+      <div><span data-i18n="lat">위도</span><b id="issLat">—</b></div>
+      <div><span data-i18n="lon">경도</span><b id="issLon">—</b></div>
+      <div><span data-i18n="alt">고도</span><b id="issAlt">—</b></div>
+      <div><span data-i18n="speed">속도</span><b id="issVel">—</b></div>
+    </div>
+    <div style="font-size:9.5px;color:#5f7796;margin-top:8px" data-i18n="iss_note">WhereTheISS.at · 10초마다 갱신</div>
   </section>
 
   <section class="card aff" id="affCard">
@@ -652,34 +670,7 @@ body.reels #reelsHint{display:block}
     <a href="https://moyoplan.com/plans/themes/weekly-top-20?code=HEVNATX7" target="_blank" rel="sponsored noopener">보기</a>
   </div>
 
-
-  <button id="exploreBtn2" class="explore-inline">🧭 <span data-i18n="exp_t_short">지구 탐험 허브</span> <b>10</b></button>
-
-  <!-- AdSense Slot: Right Sidebar 300x250 -->
-  <div class="ad-slot ad-side" aria-hidden="true">
-    <span class="ad-tag">AD</span>
-    <span class="ad-main" data-i18n="ad_side">광고 영역 · 300×250</span>
-    <span class="ad-sub" data-i18n="ad_sub2">본문과 구분된 고정 슬롯</span>
-  </div>
-  <section class="card">
-    <h3>🛰️ <span data-i18n="iss">국제우주정거장</span><span class="tag" id="issUpdated">—</span></h3>
-    <div class="iss-grid">
-      <div><span data-i18n="lat">위도</span><b id="issLat">—</b></div>
-      <div><span data-i18n="lon">경도</span><b id="issLon">—</b></div>
-      <div><span data-i18n="alt">고도</span><b id="issAlt">—</b></div>
-      <div><span data-i18n="speed">속도</span><b id="issVel">—</b></div>
-    </div>
-    <div style="font-size:9.5px;color:#5f7796;margin-top:8px" data-i18n="iss_note">WhereTheISS.at · 10초마다 갱신</div>
-  </section>
-
-
 </aside>
-
-<!-- AdSense Slot: Mobile Bottom Anchor 320x50 -->
-<div class="ad-slot ad-anchor" id="mobileAnchor" aria-hidden="true">
-  <span class="ad-tag">AD</span>
-  <span class="ad-main" data-i18n="ad_anchor">모바일 하단 고정 광고 · 320×50</span>
-</div>
 
 <!-- ============ teleport card ============ -->
 <div id="teleportCard" class="hidden" role="status">
@@ -692,19 +683,6 @@ body.reels #reelsHint{display:block}
     <button class="btn primary" id="tpGo" data-i18n="tp_go">이 도시 예보 보기</button>
     <button class="btn ghost" id="tpAgain">🎲 <span data-i18n="tp_again">다시</span></button>
   </div>
-</div>
-
-<!-- ============ explore drawer ============ -->
-<button id="exploreBtn" aria-expanded="false" aria-controls="exploreDrawer">🧭 <span data-i18n="explore">지구 탐험</span></button>
-<div id="exploreOverlay" class="hidden" aria-hidden="true"></div>
-<div id="exploreDrawer" class="hidden" role="dialog" aria-modal="true" aria-labelledby="exploreTitle" aria-hidden="true">
-  <header>
-    <b id="exploreTitle" data-i18n="exp_t">🧭 지구 탐험 허브</b>
-    <p data-i18n="exp_s">0원·로그인 없는 라이브 사이트만 모았어요. 새 탭에서 열립니다.</p>
-    <button id="exploreClose" type="button" aria-label="닫기" data-i18n-aria="close" title="닫기">✕</button>
-  </header>
-  <ul id="exploreList"></ul>
-  <footer data-i18n="exp_f">제휴 아님 · 각 사이트의 이용약관을 따릅니다</footer>
 </div>
 
 <!-- ============ reels chrome ============ -->
@@ -747,6 +725,14 @@ body.reels #reelsHint{display:block}
 
 <div id="toast"></div>
 
+<!-- ============ globe legend ============ -->
+<div class="gl-legend" id="glLegend" aria-hidden="true">
+  <span data-legend="quakes"><i>🔴</i><span data-i18n="lg_quakes">지진 진앙 · M5.8+ 파동</span></span>
+  <span data-legend="iss"><i>🛰️</i><span data-i18n="lg_iss">ISS 위치 · 링</span></span>
+  <span data-legend="arcs"><i>〰️</i><span data-i18n="lg_arcs">허브·바람 아크</span></span>
+  <span data-legend="cities"><i>📍</i><span data-i18n="lg_cities">도시 기온 핀</span></span>
+</div>
+
 <!-- globe.gl (pinned) + CDN fallback -->
 <script src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
 <script>
@@ -776,7 +762,8 @@ if (!window.Globe) {
      ===================================================================== */
   const S = {
     ko: {
-      brand_sub: '실시간 지구 관제 · KOREA',
+      brand_sub: '지금 지구 위 날씨 · 실시간 지진 · ISS를 한눈에',
+      brand_sub_short: '지구 날씨 · 지진 · ISS 관제판',
       search_ph: '도시 검색 — 여수, 도쿄, Reykjavik',
       teleport: '어디로든 문',
       loading: '실시간 데이터 불러오는 중…',
@@ -812,6 +799,10 @@ if (!window.Globe) {
       exp_s: '0원·로그인 없는 라이브 사이트만 모았어요. 새 탭에서 열립니다.',
       exp_f: '제휴 아님 · 각 사이트의 이용약관을 따릅니다',
       close: '닫기',
+      m_open: '날씨·지진', m_close: '접기',
+      lg_cities: '도시 기온 핀', lg_quakes: '지진 진앙 · M5.8+ 파동',
+      lg_iss: 'ISS 위치 · 링', lg_arcs: '허브·바람 아크', lg_rotate: '자동 자전',
+      eq_loading: '지진 데이터 불러오는 중…', eq_retry: '다시 시도',
       tp_k: '어디로든 문 · RANDOM TELEPORT',
       tp_go: '이 도시 예보 보기',
       tp_again: '다시',
@@ -845,7 +836,8 @@ if (!window.Globe) {
       ad_note: '광고로 잠금 해제'
     },
     en: {
-      brand_sub: 'LIVE EARTH CONSOLE · KOREA',
+      brand_sub: 'Live weather, quakes and the ISS at a glance',
+      brand_sub_short: 'Live weather · quakes · ISS',
       search_ph: 'Search a city — Yeosu, Tokyo, Reykjavik',
       teleport: 'Anywhere door',
       loading: 'Loading live data…',
@@ -881,6 +873,10 @@ if (!window.Globe) {
       exp_s: 'Free, no-login live sites. Opens in a new tab.',
       exp_f: 'Not affiliate · each site’s terms apply',
       close: 'Close',
+      m_open: 'Weather', m_close: 'Collapse',
+      lg_cities: 'City temps', lg_quakes: 'Quake · M5.8+ ripple',
+      lg_iss: 'ISS · ring', lg_arcs: 'Hub & wind arcs', lg_rotate: 'Auto-spin',
+      eq_loading: 'Loading earthquake data…', eq_retry: 'Retry',
       tp_k: 'RANDOM TELEPORT',
       tp_go: 'See this city’s forecast',
       tp_again: 'Again',
@@ -967,19 +963,6 @@ if (!window.Globe) {
     ['london', 'moscow']
   ];
   const REGIONAL = ['tokyo', 'la', 'singapore', 'sydney', 'dubai', 'vancouver'];
-
-  const EXPLORE = [
-    { ko: '줌 어스', en: 'Zoom Earth', url: 'https://zoom.earth/', descKo: '실시간 위성·레이더 지도', descEn: 'Live satellite & radar map', ico: '🛰️' },
-    { ko: '윈디', en: 'Windy', url: 'https://www.windy.com/', descKo: '바람·비구름·태풍 레이더', descEn: 'Wind, rain and storm radar', ico: '🌬️' },
-    { ko: '어스 널스쿨', en: 'Earth Nullschool', url: 'https://earth.nullschool.net/', descKo: '원조 실시간 바람 지구본', descEn: 'The original wind globe', ico: '🌍' },
-    { ko: 'NASA 아이즈', en: 'NASA Eyes', url: 'https://eyes.nasa.gov/', descKo: '태양계·우주 실시간 궤도', descEn: 'Live solar system orbits', ico: '🪐' },
-    { ko: '닐 펀', en: 'Neal.fun', url: 'https://neal.fun/', descKo: '인터랙티브 장난감 모음', descEn: 'Interactive toys & experiments', ico: '🎲' },
-    { ko: '맵크런치', en: 'MapCrunch', url: 'https://www.mapcrunch.com/', descKo: '세계 무작위 거리뷰 순간이동', descEn: 'Random street-view teleport', ico: '🚪' },
-    { ko: '윈도우 스왑', en: 'WindowSwap', url: 'https://www.windowswap.com/', descKo: '세계 각지의 창밖 풍경', descEn: 'Window views around the world', ico: '🪟' },
-    { ko: '해저 케이블 지도', en: 'Submarine Cable Map', url: 'https://www.submarinecablemap.com/', descKo: '지구를 잇는 인터넷 케이블', descEn: 'Internet cables under the sea', ico: '🌐' },
-    { ko: '플라이트레이더24', en: 'Flightradar24', url: 'https://www.flightradar24.com/', descKo: '지금 하늘의 모든 비행기', descEn: 'Every plane in the sky now', ico: '✈️' },
-    { ko: '스텔라리움', en: 'Stellarium Web', url: 'https://stellarium-web.org/', descKo: '오늘 밤 별자리·행성', descEn: 'Tonight’s stars and planets', ico: '🌌' }
-  ];
 
   const WMO = {
     0: ['☀️', '맑음', 'Clear'], 1: ['🌤️', '대체로 맑음', 'Mainly clear'], 2: ['⛅', '구름 조금', 'Partly cloudy'],
@@ -1113,22 +1096,59 @@ if (!window.Globe) {
      5. Globe
      ===================================================================== */
   const TEX = {
-    earth: 'https://unpkg.com/three-globe/example/img/earth-night.jpg',
+    earth: 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
+    night: 'https://unpkg.com/three-globe/example/img/earth-night.jpg',
     bump: 'https://unpkg.com/three-globe/example/img/earth-topology.png',
     sky: 'https://unpkg.com/three-globe/example/img/night-sky.png'
   };
+  const TEX_ALT = { earth: 'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg' };
   let globe = null;
   let globeFailed = false;
 
   function initGlobe() {
     if (!window.Globe) {
       globeFailed = true;
+      hideGlobeLoad();
       $('#globe').innerHTML = '<div style="height:100%;display:grid;place-items:center;color:#7f96b6;font-size:13px">' +
         '3D 지구본을 불러오지 못했어요. 네트워크 확인 후 새로고침해 주세요.</div>';
       return;
     }
+    // 텍스처 로딩 안내 (검은 화면에 설명 없이 방치되지 않게)
+    let texDone = false;
+    const probe = new Image();
+    probe.onload = () => { texDone = true; hideGlobeLoad(); };
+    probe.onerror = () => {
+      globeLoadText(isKoNow() ? '위성 이미지를 다른 경로로 다시 불러오는 중…' : 'Retrying satellite image…');
+      TEX.earth = TEX_ALT.earth;
+      try { if (globe) globe.globeImageUrl(TEX_ALT.earth); } catch (e) {}
+    };
+    probe.src = TEX.earth;
+    setTimeout(() => {
+      if (texDone) return;
+      globeLoadText(isKoNow() ? '위성 이미지를 다른 경로로 다시 불러오는 중…' : 'Retrying satellite image…');
+      try { if (globe) globe.globeImageUrl(TEX_ALT.earth); } catch (e) {}
+    }, 10000);
+    setTimeout(() => {
+      if (texDone) return;
+      globeLoadText(isKoNow() ? '지구본 이미지를 불러오지 못했어요 · 잠시 후 새로고침해 주세요' : 'Globe texture failed · try reloading');
+      const sp = document.querySelector('#globeLoad .gl-spin');
+      if (sp) sp.style.display = 'none';
+    }, 28000);
     try {
-      globe = new Globe($('#globe'), { rendererConfig: { preserveDrawingBuffer: true }, animateIn: false });
+      globe = new Globe($('#globe'), { rendererConfig: { preserveDrawingBuffer: true, antialias: true }, animateIn: false });
+      if (typeof globe.onGlobeReady === 'function') globe.onGlobeReady(() => { texDone = true; hideGlobeLoad(); });
+      // 선명도: 디바이스 픽셀비(최대 2) → 모바일·레티나에서도 또렷하게
+      try {
+        const r = globe.renderer();
+        if (r && r.setPixelRatio) r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      } catch (e) {}
+      // 조명: 밝은 대지 텍스처가 묻히지 않도록 주변광·직사광 세기 보정
+      try {
+        (globe.lights() || []).forEach((l) => {
+          if (l.isAmbientLight) l.intensity = Math.max(l.intensity || 0, 1.2);
+          if (l.isDirectionalLight) l.intensity = Math.max(l.intensity || 0, 1.15);
+        });
+      } catch (e) {}
       globe
         .globeImageUrl(TEX.earth)
         .bumpImageUrl(TEX.bump)
@@ -1193,7 +1213,10 @@ if (!window.Globe) {
 
       try {
         const mat = globe.globeMaterial();
-        if (mat && mat.emissive) { mat.emissive.setHex(0x07101f); mat.emissiveIntensity = 1; }
+        if (mat) {
+          mat.shininess = 4; mat.specular = mat.specular || null;
+          if (mat.specular && mat.specular.setHex) mat.specular.setHex(0x0a1524);
+        }
       } catch (e) {}
       globe.onZoom(() => {
         let alt = 1.6;
@@ -1209,6 +1232,7 @@ if (!window.Globe) {
       globeFailed = true;
       DIAG.errors.push('globe: ' + err.message);
       console.error('globe init failed', err);
+      hideGlobeLoad();
       $('#globe').innerHTML = '<div style="height:100%;display:grid;place-items:center;color:#7f96b6;font-size:13px">' +
         '3D 지구본 초기화에 실패했어요.</div>';
     }
@@ -1218,6 +1242,10 @@ if (!window.Globe) {
     if (!globe) return;
     const el = $('#globeWrap');
     const w = Math.max(320, el.clientWidth), h = Math.max(320, el.clientHeight);
+    try {
+      const r = globe.renderer();
+      if (r && r.setPixelRatio) r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    } catch (e) {}
     globe.width(w).height(h);
   }
 
@@ -1551,6 +1579,7 @@ if (!window.Globe) {
       : '—';
     $('#srcBadge').textContent = state.sample ? '⚠︎ ' + t('sample') : 'Open-Meteo';
     $('#srcBadge').style.color = state.sample ? '#ffc46b' : '#7fd8ff';
+    renderMobileSummary();
   }
 
   function uvCodeAt(idx) {
@@ -1801,12 +1830,29 @@ if (!window.Globe) {
 
   function renderQuakes() {
     const list = $('#quakeList');
+    const note = $('#eqFeedNote');
+    if (note) {
+      note.textContent = state.quakeFeed === 'm45'
+        ? (isKoNow() ? '전체 피드 지연 · M4.5 이상만 표시 중' : 'Full feed delayed · showing M4.5+ only')
+        : '';
+    }
     const st = state.quakes;
-    if (!st || !st.features) {
+    if (quakeLoading && !(st && st.features)) {
       $('#eqCount').textContent = '—';
-      list.innerHTML = `<div style="font-size:11px;color:#7f96b6;padding:6px 2px">${t('eq_none')}</div>`;
+      const mq = $('#mEq'); if (mq) mq.textContent = '—';
+      list.innerHTML = `<div style="font-size:11px;color:#7f96b6;padding:6px 2px">${t('eq_loading')}</div>`;
       return;
     }
+    if (!st || !st.features) {
+      $('#eqCount').textContent = '—';
+      const mq = $('#mEq'); if (mq) mq.textContent = '—';
+      list.innerHTML = `<div style="font-size:11px;color:#7f96b6;padding:6px 2px">${t('eq_none')}` +
+        `<button class="eq-retry" type="button" id="eqRetry">${t('eq_retry')}</button></div>`;
+      return;
+    }
+    const eqTotal = (st.metadata && st.metadata.count) || st.features.length;
+    const mEq = $('#mEq');
+    if (mEq) mEq.textContent = eqTotal + (isKoNow() ? '건' : '');
     $('#eqCount').textContent = (st.metadata && st.metadata.count) || st.features.length;
     const rows = st.features.slice()
       .sort((a, b) => b.properties.time - a.properties.time)
@@ -1828,12 +1874,18 @@ if (!window.Globe) {
 
   function renderISS() {
     const s = state.iss;
-    if (!s) { $('#issUpdated').textContent = t('iss_loading'); return; }
+    if (!s) {
+      $('#issUpdated').textContent = t('iss_loading');
+      const mi = $('#mIss'); if (mi) mi.textContent = isKoNow() ? '대기' : 'wait';
+      return;
+    }
     $('#issLat').textContent = s.latitude.toFixed(2) + '°';
     $('#issLon').textContent = s.longitude.toFixed(2) + '°';
     $('#issAlt').textContent = Math.round(s.altitude) + ' km';
     $('#issVel').textContent = Math.round(s.velocity).toLocaleString() + ' km/h';
     $('#issUpdated').textContent = localClock(9 * 3600) + ' KST';
+    const mi = $('#mIss');
+    if (mi) mi.textContent = Math.round(s.altitude) + 'km';
   }
 
   function renderAffiliate() {
@@ -1875,14 +1927,6 @@ if (!window.Globe) {
     const lt = localClock(w.utc_offset_seconds, true);
     $('#rTime').textContent = lt.time + (isKoNow() ? ' 현지' : ' local');
     $('#rDate').textContent = lt.date.replace(/-/g, '.');
-  }
-
-  function renderExplore() {
-    $('#exploreList').innerHTML = EXPLORE.map((e) => `
-      <li><a href="${e.url}" target="_blank" rel="noopener">
-        <span class="ei">${e.ico}</span>
-        <span class="et"><b>${escapeHtml(isKoNow() ? e.ko : e.en)}</b><span>${escapeHtml(isKoNow() ? e.descKo : e.descEn)}</span></span>
-      </a></li>`).join('');
   }
 
   /* =====================================================================
@@ -2292,15 +2336,36 @@ if (!window.Globe) {
   /* =====================================================================
      15. Live feeds
      ===================================================================== */
+  const QUAKE_FEED = {
+    all: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson',
+    m45: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson'
+  };
+  let quakeLoading = false;
   async function loadQuakes() {
+    if (quakeLoading) return;
+    quakeLoading = true;
+    renderQuakes();
     try {
-      const d = await getJSON('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson', 14000);
+      let d = null;
+      try {
+        d = await getJSON(QUAKE_FEED.all, 18000);
+        state.quakeFeed = 'all';
+      } catch (e1) {
+        DIAG.errors.push('quakes(all): ' + e1.message);
+        d = await getJSON(QUAKE_FEED.m45, 14000);
+        state.quakeFeed = 'm45';
+      }
       state.quakes = d;
+      quakeLoading = false;
       renderQuakes(); renderTicker(); rebuildGlobe();
+      return;
     } catch (e) {
       DIAG.errors.push('quakes: ' + e.message);
-      renderQuakes();
+      state.quakes = null;
+      state.quakeFeed = null;
     }
+    quakeLoading = false;
+    renderQuakes();
   }
   async function loadISS() {
     try {
@@ -2330,9 +2395,10 @@ if (!window.Globe) {
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
     document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.setAttribute('title', t(el.dataset.i18nTitle)); });
     document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === LANG));
     renderChips(); renderNow(); renderIndices(); renderTimeline(); renderQuakes(); renderISS();
-    renderAffiliate(); renderTicker(); renderExplore(); renderReelsUI();
+    renderAffiliate(); renderTicker(); renderReelsUI();
     if (state.teleport && !state.teleport.loading) { /* keep card as-is */ }
     const btn = $('#playBtn');
     btn.innerHTML = state.playing
@@ -2340,38 +2406,48 @@ if (!window.Globe) {
       : '▶ <span>' + t('play') + '</span>';
   }
 
-  /* 서랍(지구 탐험 허브) 열기·닫기 — ✕ 버튼 / 배경 클릭 / Escape 모두 동일 경로 */
-  let exploreOpener = null;
-  function openExplore(opener) {
-    const d = $('#exploreDrawer');
-    if (!d || !d.classList.contains('hidden')) return;
-    exploreOpener = opener && opener.getClientRects && opener.getClientRects().length ? opener : null;
-    d.classList.remove('hidden');
-    $('#exploreOverlay').classList.remove('hidden');
-    d.setAttribute('aria-hidden', 'false');
-    $('#exploreBtn').setAttribute('aria-expanded', 'true');
-    const eb2 = $('#exploreBtn2');
-    if (eb2) eb2.setAttribute('aria-expanded', 'true');
-    const c = $('#exploreClose');
-    if (c) { try { c.focus({ preventScroll: true }); } catch (e) { c.focus(); } }
+  /* ---- 범례: 레이어 스위치 상태와 동기화 ---- */
+  function syncLegend() {
+    document.querySelectorAll('.gl-legend [data-legend]').forEach((el) => {
+      el.classList.toggle('off', !state.layers[el.dataset.legend]);
+    });
   }
-  function closeExplore(restoreFocus) {
-    const d = $('#exploreDrawer');
-    if (!d || d.classList.contains('hidden')) return;
-    d.classList.add('hidden');
-    $('#exploreOverlay').classList.add('hidden');
-    d.setAttribute('aria-hidden', 'true');
-    $('#exploreBtn').setAttribute('aria-expanded', 'false');
-    const eb2 = $('#exploreBtn2');
-    if (eb2) eb2.setAttribute('aria-expanded', 'false');
-    if (restoreFocus !== false && exploreOpener && document.contains(exploreOpener) &&
-        exploreOpener.getClientRects().length) {
-      try { exploreOpener.focus({ preventScroll: true }); } catch (e) {}
+
+  /* ---- 모바일: 날씨·지진 패널 접기/펼치기 ---- */
+  function isPhone() { return window.matchMedia('(max-width: 980px)').matches; }
+  function setPanelOpen(open) {
+    const p = $('#leftPanel');
+    if (!p) return;
+    const on = !!open && isPhone();
+    p.classList.toggle('mopen', on);
+    document.body.classList.toggle('m-panel-open', on);
+    const btn = $('#mToggle');
+    if (btn) {
+      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      btn.textContent = (on ? '▼ ' : '▲ ') + t(on ? 'm_close' : 'm_open');
     }
+    const sum = $('#mSum');
+    if (sum) sum.setAttribute('aria-label', t(on ? 'm_close' : 'm_open'));
+    if (on) p.scrollTop = 0;
   }
-  function toggleExplore(opener) {
-    if ($('#exploreDrawer').classList.contains('hidden')) openExplore(opener);
-    else closeExplore();
+  function togglePanel() { setPanelOpen(!$('#leftPanel').classList.contains('mopen')); }
+  function renderMobileSummary() {
+    if (!$('#mPlace') || !state.weather) return;
+    const w = state.weather;
+    const idx = hourIndex();
+    const temp = state.offset === 0 ? w.current.temperature_2m : hv('temperature_2m', idx);
+    $('#mPlace').textContent = state.place ? placeName(state.place) : '—';
+    $('#mTemp').textContent = temp == null ? '--' : round1(temp) + '°';
+    $('#mCond').textContent = condText(state.offset === 0 ? w.current.weather_code : w.current.weather_code);
+  }
+
+  /* ---- 지구본 텍스처 로딩 안내 ---- */
+  function globeLoadText(msg) { const s = $('#globeLoadTxt'); if (s) s.textContent = msg; }
+  function hideGlobeLoad() {
+    const el = $('#globeLoad');
+    if (!el || el.classList.contains('gone')) return;
+    el.classList.add('gone');
+    setTimeout(() => el.classList.add('hidden'), 500);
   }
 
   function bind() {
@@ -2425,18 +2501,14 @@ if (!window.Globe) {
       });
     });
 
-    $('#exploreBtn').addEventListener('click', (e) => toggleExplore(e.currentTarget));
-    const eb2 = $('#exploreBtn2');
-    if (eb2) {
-      eb2.setAttribute('aria-expanded', 'false');
-      eb2.setAttribute('aria-controls', 'exploreDrawer');
-      eb2.addEventListener('click', (e) => toggleExplore(e.currentTarget));
-    }
-    $('#exploreClose').addEventListener('click', () => closeExplore());
-    $('#exploreOverlay').addEventListener('click', () => closeExplore());
-    $('#exploreDrawer').addEventListener('click', (e) => {
-      // 링크를 고르면 서랍을 닫아 원래 화면으로 돌아가게
-      if (e.target.closest('a')) setTimeout(() => closeExplore(false), 60);
+    // 모바일 요약바 / 패널 토글
+    $('#mToggle').addEventListener('click', (e) => { e.stopPropagation(); togglePanel(); });
+    $('#mSum').addEventListener('click', togglePanel);
+    $('#mSum').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePanel(); }
+    });
+    $('#quakeList').addEventListener('click', (e) => {
+      if (e.target.closest('#eqRetry')) { e.preventDefault(); loadQuakes(); }
     });
 
     document.querySelectorAll('[data-layer]').forEach((sw) => {
@@ -2444,6 +2516,7 @@ if (!window.Globe) {
         const key = sw.dataset.layer;
         state.layers[key] = !state.layers[key];
         sw.classList.toggle('on', state.layers[key]);
+        syncLegend();
         if (key === 'rotate' && globe) {
           globe.controls().autoRotate = state.layers.rotate;
           return;
@@ -2459,7 +2532,7 @@ if (!window.Globe) {
       if (e.key === 'Escape') {
         if (!$('#rewardModal').classList.contains('hidden')) closeReward(true);
         if (state.reels) setReels(false);
-        closeExplore();
+        if ($('#leftPanel').classList.contains('mopen')) setPanelOpen(false);
       }
       if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('#playBtn').click(); }
     });
@@ -2474,9 +2547,10 @@ if (!window.Globe) {
 
   /* boot */
   function boot() {
-    renderExplore();
     bind();
     renderChips();
+    syncLegend();
+    setPanelOpen(false);
     initGlobe();
     const seoul = CITIES[0];
     state.place = seoul;
@@ -2489,6 +2563,11 @@ if (!window.Globe) {
     setInterval(loadISS, 10000);
     setInterval(loadQuakes, 600000);
     applyLang();
+    window.addEventListener('resize', () => {
+      const open = $('#leftPanel').classList.contains('mopen') && isPhone();
+      document.body.classList.toggle('m-panel-open', open);
+      if (!isPhone()) $('#leftPanel').classList.remove('mopen');
+    });
 
     // periodic affordance: nudge the timeline only when idle & free
     DIAG.bootedAt = Date.now();
