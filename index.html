@@ -507,9 +507,11 @@ body.reels #reelsHint{display:block}
   /* 레이어 토글 바: 접힌 요약바 바로 위, 가로 스크롤 한 줄 */
   #layerBar{left:8px;right:8px;bottom:calc(54px + 8px + 8px);justify-content:stretch}
   .lbwrap{width:100%;padding:5px 6px;border-radius:14px}
-  .lbtn{height:34px;padding:0 10px;font-size:11px}
+  .lbs{flex-wrap:wrap;justify-content:center;overflow:visible;gap:4px}
+  .lb-div{display:none}
+  .lbtn{height:32px;padding:0 9px;font-size:10.5px;gap:5px}
   .lbtn i{font-size:12px}
-  #layerNote{bottom:calc(54px + 8px + 8px + 54px);font-size:10px;max-width:calc(100vw - 24px)}
+  #layerNote{bottom:calc(54px + 8px + 8px + 84px);font-size:10px;max-width:calc(100vw - 24px)}
   body.m-panel-open #layerBar,body.m-panel-open #layerNote{display:none}
   #teleportCard{left:8px;right:8px;bottom:calc(54px + 8px + 8px + 54px);width:auto}
   .mob-only{display:block !important}
