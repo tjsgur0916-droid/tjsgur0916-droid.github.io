@@ -2829,8 +2829,8 @@ if (!window.Globe) {
     box.innerHTML = LAYERS.map((L) => {
       if (L.k === 'sep') return '<span class="lb-div"></span>';
       const label = isKoNow() ? L.ko : L.en;
-      return '<button class="lbtn" type="button" data-layer="' + L.k + '" aria-pressed="false" title="' +
-        escapeHtml(label) + '"><i>' + L.ico + '</i><span>' + escapeHtml(label) + '</span></button>';
+      return '<button class="lbtn" type="button" data-layer="' + L.k + '" aria-pressed="false">' +
+        '<i>' + L.ico + '</i><span>' + escapeHtml(label) + '</span></button>';
     }).join('');
     box.querySelectorAll('[data-layer]').forEach((b) => {
       b.addEventListener('click', () => toggleLayer(b.dataset.layer));
