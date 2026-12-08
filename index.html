@@ -3084,7 +3084,7 @@ if (!window.Globe) {
     document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.setAttribute('title', t(el.dataset.i18nTitle)); });
     document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === LANG));
     renderChips(); renderNow(); renderIndices(); renderTimeline(); renderQuakes(); renderISS();
-    renderAffiliate(); renderTicker(); renderReelsUI(); refreshAdFallback();
+    renderAffiliate(); renderTicker(); renderReelsUI(); refreshAdFallback(); buildLayerBar();
     if (state.teleport && !state.teleport.loading) { /* keep card as-is */ }
     const btn = $('#playBtn');
     btn.innerHTML = state.playing
