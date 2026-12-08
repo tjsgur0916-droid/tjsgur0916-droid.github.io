@@ -2590,8 +2590,8 @@ if (!window.Globe) {
       const dw = ((lonE - lonW) / 360) * W;
       const STRIP = 4;
       for (let sy = 0; sy < 256; sy += STRIP) {
-        const latN = MERC_LAT(ty + sy / 256);
-        const latS = MERC_LAT(ty + (sy + STRIP) / 256);
+        const latN = MERC_LAT((ty + sy / 256) / n);
+        const latS = MERC_LAT((ty + (sy + STRIP) / 256) / n);
         const y0 = ((90 - latN) / 180) * H;
         const y1 = ((90 - latS) / 180) * H;
         ctx.drawImage(im, 0, sy, 256, STRIP, dx, y0, dw, Math.max(0.8, y1 - y0));
