@@ -284,8 +284,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   backdrop-filter:blur(20px);animation:pop .45s cubic-bezier(.2,.9,.25,1.2)}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 #teleportCard .tk{font-size:10px;letter-spacing:.14em;font-weight:800;color:#c9b6ff;display:flex;align-items:center;gap:6px}
-#teleportCard .tclose{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;color:#a9b9d4;
-  background:rgba(255,255,255,.06);font-size:11px;display:grid;place-items:center}
+#teleportCard .tclose{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;color:#dfe9ff;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);font-size:13px;font-weight:800;
+  display:grid;place-items:center;cursor:pointer}
+#teleportCard .tclose:hover{background:rgba(255,255,255,.18)}
 .tplace{font-size:24px;font-weight:900;margin-top:9px;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px}
 .tplace small{font-size:11px;color:#9fb0cc;font-weight:600;letter-spacing:0}
 .tmain{display:flex;align-items:baseline;gap:10px;margin-top:4px}
@@ -307,12 +309,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   border:1px solid rgba(120,220,255,.38);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 #exploreBtn{display:none}
 #exploreBtn:hover{transform:translateY(-2px);border-color:rgba(120,220,255,.7)}
-#exploreDrawer{position:fixed;right:16px;bottom:70px;width:330px;max-height:min(70vh,560px);z-index:23;display:flex;flex-direction:column;
+#exploreDrawer{position:fixed;right:16px;bottom:70px;width:330px;max-height:min(70vh,560px);z-index:24;display:flex;flex-direction:column;
   background:linear-gradient(180deg,rgba(13,21,36,.97),rgba(7,12,22,.97));border:1px solid var(--line);border-radius:20px;
   box-shadow:0 30px 70px rgba(0,0,0,.6);backdrop-filter:blur(20px);overflow:hidden;animation:pop .3s ease}
-#exploreDrawer header{padding:14px 16px 10px;border-bottom:1px solid var(--line-soft)}
+#exploreOverlay{position:fixed;inset:0;z-index:23;background:rgba(2,4,10,.55);backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);cursor:pointer}
+#exploreDrawer header{position:relative;flex:0 0 auto;padding:14px 58px 10px 16px;border-bottom:1px solid var(--line-soft)}
 #exploreDrawer header b{font-size:14px;font-weight:800}
 #exploreDrawer header p{margin:4px 0 0;font-size:10.5px;color:var(--mut);line-height:1.4}
+#exploreClose{position:absolute;top:9px;right:9px;width:36px;height:36px;flex:0 0 36px;border-radius:50%;
+  display:grid;place-items:center;font-size:15px;font-weight:900;line-height:1;color:#eaf8ff;
+  background:rgba(63,224,255,.16);border:1px solid rgba(120,220,255,.45);cursor:pointer;z-index:3;
+  transition:.15s;-webkit-tap-highlight-color:transparent}
+#exploreClose:hover{background:rgba(63,224,255,.3);border-color:rgba(120,220,255,.8);transform:scale(1.05)}
+#exploreClose:active{transform:scale(.94)}
+#exploreClose:focus-visible{outline:2px solid #3fe0ff;outline-offset:2px}
 #exploreDrawer ul{list-style:none;margin:0;padding:8px;overflow-y:auto}
 #exploreDrawer li a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;transition:.15s}
 #exploreDrawer li a:hover{background:rgba(63,224,255,.09)}
@@ -428,6 +439,11 @@ body.reels #reelsHint{display:block}
   .temp{font-size:54px}
   #exploreBtn{display:flex;right:10px;top:auto;bottom:calc(42vh + 64px);height:34px;font-size:11.5px;padding:0 11px}
   .explore-inline{display:none}
+  /* 모바일: 하단 시트로 펼치고 닫기 버튼은 헤더 우측 상단 고정 */
+  #exploreDrawer{left:8px;right:8px;bottom:8px;width:auto;max-height:min(78vh,640px);border-radius:20px;
+    padding-bottom:env(safe-area-inset-bottom)}
+  #exploreClose{top:10px;right:10px;width:44px;height:44px;font-size:18px}
+  #exploreDrawer header{padding:15px 66px 11px 16px}
   .ad-anchor{display:flex}
   #reelsBar{bottom:58px}
 }
@@ -679,11 +695,13 @@ body.reels #reelsHint{display:block}
 </div>
 
 <!-- ============ explore drawer ============ -->
-<button id="exploreBtn">🧭 <span data-i18n="explore">지구 탐험</span></button>
-<div id="exploreDrawer" class="hidden">
+<button id="exploreBtn" aria-expanded="false" aria-controls="exploreDrawer">🧭 <span data-i18n="explore">지구 탐험</span></button>
+<div id="exploreOverlay" class="hidden" aria-hidden="true"></div>
+<div id="exploreDrawer" class="hidden" role="dialog" aria-modal="true" aria-labelledby="exploreTitle" aria-hidden="true">
   <header>
-    <b data-i18n="exp_t">🧭 지구 탐험 허브</b>
+    <b id="exploreTitle" data-i18n="exp_t">🧭 지구 탐험 허브</b>
     <p data-i18n="exp_s">0원·로그인 없는 라이브 사이트만 모았어요. 새 탭에서 열립니다.</p>
+    <button id="exploreClose" type="button" aria-label="닫기" data-i18n-aria="close" title="닫기">✕</button>
   </header>
   <ul id="exploreList"></ul>
   <footer data-i18n="exp_f">제휴 아님 · 각 사이트의 이용약관을 따릅니다</footer>
@@ -793,6 +811,7 @@ if (!window.Globe) {
       exp_t_short: '지구 탐험 허브',
       exp_s: '0원·로그인 없는 라이브 사이트만 모았어요. 새 탭에서 열립니다.',
       exp_f: '제휴 아님 · 각 사이트의 이용약관을 따릅니다',
+      close: '닫기',
       tp_k: '어디로든 문 · RANDOM TELEPORT',
       tp_go: '이 도시 예보 보기',
       tp_again: '다시',
@@ -861,6 +880,7 @@ if (!window.Globe) {
       exp_t_short: 'Earth explore hub',
       exp_s: 'Free, no-login live sites. Opens in a new tab.',
       exp_f: 'Not affiliate · each site’s terms apply',
+      close: 'Close',
       tp_k: 'RANDOM TELEPORT',
       tp_go: 'See this city’s forecast',
       tp_again: 'Again',
@@ -2309,6 +2329,7 @@ if (!window.Globe) {
     document.documentElement.lang = LANG;
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
     document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === LANG));
     renderChips(); renderNow(); renderIndices(); renderTimeline(); renderQuakes(); renderISS();
     renderAffiliate(); renderTicker(); renderExplore(); renderReelsUI();
@@ -2317,6 +2338,40 @@ if (!window.Globe) {
     btn.innerHTML = state.playing
       ? '⏸ <span>' + (isKoNow() ? '일시정지' : 'Pause') + '</span>'
       : '▶ <span>' + t('play') + '</span>';
+  }
+
+  /* 서랍(지구 탐험 허브) 열기·닫기 — ✕ 버튼 / 배경 클릭 / Escape 모두 동일 경로 */
+  let exploreOpener = null;
+  function openExplore(opener) {
+    const d = $('#exploreDrawer');
+    if (!d || !d.classList.contains('hidden')) return;
+    exploreOpener = opener && opener.getClientRects && opener.getClientRects().length ? opener : null;
+    d.classList.remove('hidden');
+    $('#exploreOverlay').classList.remove('hidden');
+    d.setAttribute('aria-hidden', 'false');
+    $('#exploreBtn').setAttribute('aria-expanded', 'true');
+    const eb2 = $('#exploreBtn2');
+    if (eb2) eb2.setAttribute('aria-expanded', 'true');
+    const c = $('#exploreClose');
+    if (c) { try { c.focus({ preventScroll: true }); } catch (e) { c.focus(); } }
+  }
+  function closeExplore(restoreFocus) {
+    const d = $('#exploreDrawer');
+    if (!d || d.classList.contains('hidden')) return;
+    d.classList.add('hidden');
+    $('#exploreOverlay').classList.add('hidden');
+    d.setAttribute('aria-hidden', 'true');
+    $('#exploreBtn').setAttribute('aria-expanded', 'false');
+    const eb2 = $('#exploreBtn2');
+    if (eb2) eb2.setAttribute('aria-expanded', 'false');
+    if (restoreFocus !== false && exploreOpener && document.contains(exploreOpener) &&
+        exploreOpener.getClientRects().length) {
+      try { exploreOpener.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+  function toggleExplore(opener) {
+    if ($('#exploreDrawer').classList.contains('hidden')) openExplore(opener);
+    else closeExplore();
   }
 
   function bind() {
@@ -2370,9 +2425,19 @@ if (!window.Globe) {
       });
     });
 
-    $('#exploreBtn').addEventListener('click', () => $('#exploreDrawer').classList.toggle('hidden'));
+    $('#exploreBtn').addEventListener('click', (e) => toggleExplore(e.currentTarget));
     const eb2 = $('#exploreBtn2');
-    if (eb2) eb2.addEventListener('click', () => $('#exploreDrawer').classList.toggle('hidden'));
+    if (eb2) {
+      eb2.setAttribute('aria-expanded', 'false');
+      eb2.setAttribute('aria-controls', 'exploreDrawer');
+      eb2.addEventListener('click', (e) => toggleExplore(e.currentTarget));
+    }
+    $('#exploreClose').addEventListener('click', () => closeExplore());
+    $('#exploreOverlay').addEventListener('click', () => closeExplore());
+    $('#exploreDrawer').addEventListener('click', (e) => {
+      // 링크를 고르면 서랍을 닫아 원래 화면으로 돌아가게
+      if (e.target.closest('a')) setTimeout(() => closeExplore(false), 60);
+    });
 
     document.querySelectorAll('[data-layer]').forEach((sw) => {
       sw.addEventListener('click', () => {
@@ -2394,7 +2459,7 @@ if (!window.Globe) {
       if (e.key === 'Escape') {
         if (!$('#rewardModal').classList.contains('hidden')) closeReward(true);
         if (state.reels) setReels(false);
-        $('#exploreDrawer').classList.add('hidden');
+        closeExplore();
       }
       if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('#playBtn').click(); }
     });
