@@ -2669,7 +2669,7 @@ if (!window.Globe) {
       for (let x = 0; x < SW; x++) {
         const lon = -180 + (x + 0.5);
         const cl = sampleField(GRID.cl, lat, lon);
-        const a = cl > 2 ? Math.pow(cl / 100, 1.45) * 220 : 0;
+        const a = cl > 2 ? Math.pow(cl / 100, 1.85) * 118 : 0;
         const i = (y * SW + x) * 4;
         px[i] = 244; px[i + 1] = 250; px[i + 2] = 255; px[i + 3] = a;
       }
@@ -2717,7 +2717,7 @@ if (!window.Globe) {
         const k = clamp((0.04 - c) / 0.26, 0, 1);                    // soft terminator
         const i = (y * W + x) * 4;
         px[i] = 2; px[i + 1] = 6; px[i + 2] = 20;
-        px[i + 3] = Math.round(k * 205);
+        px[i + 3] = Math.round(k * 176);
       }
     }
     ctx.putImageData(img, 0, 0);
@@ -2747,7 +2747,7 @@ if (!window.Globe) {
     const tex = makeTexture(cv);
     const mesh = tex ? attachOverlay(tex, 1.008, 4) : null;
     if (!mesh) return false;
-    const parts = new Float32Array((phone ? 900 : 2400) * 3);
+    const parts = new Float32Array((phone ? 1000 : 3600) * 3);
     OV.wind = {
       cv, ctx: cv.getContext('2d'), tex, mesh, parts, n: parts.length / 3,
       W, H, raf: 0, lastT: 0, lastDraw: 0
@@ -2770,7 +2770,7 @@ if (!window.Globe) {
 
     const ctx = w.ctx, W = w.W, H = w.H, p = w.parts;
     ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = 'rgba(0,0,0,0.09)';
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
     ctx.beginPath();
@@ -2788,13 +2788,19 @@ if (!window.Globe) {
       if (nlon > 180) nlon -= 360;
       if (nlon < -180) nlon += 360;
       const age = p[i * 3 + 2] + step * 60;
-      if (nlat > 87 || nlat < -87 || age > 240) { resetParticle(p, i, false); continue; }
+      if (nlat > 87 || nlat < -87 || age > 150) { resetParticle(p, i, false); continue; }
+      const x1 = ((nlon + 180) / 360) * W;
+      const y1 = ((90 - nlat) / 180) * H;
       p[i * 3] = nlon; p[i * 3 + 1] = nlat; p[i * 3 + 2] = age;
+      if (Math.abs(x1 - x0) > W * 0.45) continue;   // longitude wrap — never draw across the map
       ctx.moveTo(x0, y0);
-      ctx.lineTo(((nlon + 180) / 360) * W, ((90 - nlat) / 180) * H);
+      ctx.lineTo(x1, y1);
     }
-    ctx.strokeStyle = 'rgba(150,220,255,0.55)';
+    ctx.strokeStyle = 'rgba(150,220,255,0.5)';
     ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(205,240,255,0.32)';
+    ctx.lineWidth = 2.4;
     ctx.stroke();
     ctx.globalCompositeOperation = 'source-over';
     w.tex.needsUpdate = true;
