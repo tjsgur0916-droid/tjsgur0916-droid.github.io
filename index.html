@@ -439,6 +439,8 @@ body.reels #reelsHint{display:block}
     border-radius:18px;transform:translateY(calc(100% - 54px));
     transition:transform .3s cubic-bezier(.22,.8,.24,1);box-shadow:0 -8px 30px rgba(0,0,0,.5)}
   #leftPanel.mopen{transform:none;overflow-y:auto}
+  #leftPanel{scrollbar-width:none}
+  #leftPanel::-webkit-scrollbar{width:0;height:0}
   #leftPanel .mhead{display:flex;position:sticky;top:0;z-index:3;height:54px;align-items:center;gap:8px;
     padding:0 10px;background:linear-gradient(180deg,rgba(14,23,39,.99),rgba(11,18,31,.97));
     border-bottom:1px solid var(--line-soft);border-radius:18px 18px 0 0}
