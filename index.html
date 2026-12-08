@@ -48,6 +48,7 @@ body{
 button,input{font-family:inherit}
 button{cursor:pointer;border:0;background:none;color:inherit}
 a{color:inherit;text-decoration:none}
+html{color-scheme:dark}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-thumb{background:rgba(120,190,255,.18);border-radius:8px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -420,7 +421,7 @@ body.reels #reelsHint{display:block}
   .ad-top{display:none}
   #nav{height:auto;min-height:54px;flex-wrap:wrap;padding:8px 10px;row-gap:6px}
   .brand-txt small.sub-full{display:none}
-  .brand-txt small.sub-short{display:block;font-size:9px;letter-spacing:.02em;margin-top:2px;color:#8fa9c6}
+  .brand-txt small.sub-short{display:block;font-size:9px;letter-spacing:.01em;margin-top:2px;color:#8fa9c6;white-space:nowrap}
   .chips{order:5;flex-basis:100%;}
   .searchbox{flex:1 1 140px}
   .nav-right .icon-btn span.txt{display:none}
@@ -518,7 +519,7 @@ body.reels #reelsHint{display:block}
       <div class="brand-txt">
         <b>EARTH<span>LIVE</span></b>
         <small class="sub-full" data-i18n="brand_sub">지금 지구 위 날씨 · 실시간 지진 · ISS를 한눈에</small>
-        <small class="sub-short" data-i18n="brand_sub_short">지구 날씨 · 지진 · ISS 관제판</small>
+        <small class="sub-short" data-i18n="brand_sub_short">날씨·지진·ISS 실시간</small>
       </div>
     </div>
 
@@ -763,7 +764,7 @@ if (!window.Globe) {
   const S = {
     ko: {
       brand_sub: '지금 지구 위 날씨 · 실시간 지진 · ISS를 한눈에',
-      brand_sub_short: '지구 날씨 · 지진 · ISS 관제판',
+      brand_sub_short: '날씨·지진·ISS 실시간',
       search_ph: '도시 검색 — 여수, 도쿄, Reykjavik',
       teleport: '어디로든 문',
       loading: '실시간 데이터 불러오는 중…',
