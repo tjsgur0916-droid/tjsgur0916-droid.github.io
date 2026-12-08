@@ -8,6 +8,9 @@
 <meta name="theme-color" content="#04070e" />
 <meta property="og:title" content="EARTH LIVE KOREA — 실시간 3D 지구" />
 <meta property="og:description" content="지금 지구의 바람·지진·우주정거장을 한 화면에. 한국 도시 검색 + 48시간 예보 + 생활 지수." />
+<!-- Google AdSense: 사이트 소유 확인 + 자동광고 -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4131331961245863" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&display=swap" rel="stylesheet" />
@@ -2982,8 +2985,8 @@ if (!window.Globe) {
      15c. Ads + affiliate — fill real slots when IDs are set, else a tidy fallback
      ===================================================================== */
   const AD_CONFIG = {
-    adsenseClient: '',   // 예: 'ca-pub-1234567890123456'
-    adsenseSlot: '',     // 예: '1234567890'
+    adsenseClient: 'ca-pub-4131331961245863', // 사이트 소유 확인·자동광고 승인 대기
+    adsenseSlot: '',     // 개별 디스플레이 슬롯 ID 발급 전까지 비움 → 추천템 폴백 유지
     adfitUnit: '',       // 예: 'DAN-abc123xyz'
     adfitWidth: 300,
     adfitHeight: 100
@@ -3067,7 +3070,9 @@ if (!window.Globe) {
 
   function refreshAdFallback() {
     document.querySelectorAll('#adSlotSide, #adSlotMob').forEach((el) => {
-      if (el.dataset.mounted === '1' && !(AD_CONFIG.adsenseClient || AD_CONFIG.adfitUnit)) {
+      // 실제 광고(애드센스 슬롯 or 애드핏)가 붙은 게 아니면 폴백 문구를 계속 갱신
+      if (el.dataset.mounted === '1' &&
+          !((AD_CONFIG.adsenseClient && AD_CONFIG.adsenseSlot) || AD_CONFIG.adfitUnit)) {
         el.innerHTML = adFallbackHtml();
       }
     });
