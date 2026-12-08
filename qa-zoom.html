@@ -18,7 +18,7 @@
   #log{margin-top:6px;max-height:110px;overflow:auto;font-family:ui-monospace,monospace;font-size:11px;color:#ffb0b0}
   .row{display:flex;gap:6px;flex-wrap:wrap}
 </style>
-<script src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+<script src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
 <div id="globe"></div>
@@ -43,8 +43,9 @@
   'use strict';
   const DIAG={errors:[],tiles:0};
   window.__qa=DIAG;
-  window.addEventListener('error',e=>{DIAG.errors.push(String(e.message||e.error));log('ERR '+e.message);});
-  window.addEventListener('unhandledrejection',e=>{DIAG.errors.push('promise: '+((e.reason&&e.reason.message)||e.reason));log('REJ '+((e.reason&&e.reason.message)||e.reason));});
+  window.addEventListener('error',e=>{const m=String(e.message||e.error)+(e.error&&e.error.stack?('\n'+String(e.error.stack).split('\n').slice(0,4).join('\n')):'');
+    DIAG.errors.push(m);log('ERR '+m);});
+  window.addEventListener('unhandledrejection',e=>{const m='promise: '+((e.reason&&(e.reason.stack||e.reason.message))||e.reason);DIAG.errors.push(m);log('REJ '+m);});
 
   const TEX='https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg';
   const TILE_URL=(x,y,l)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+l+'/'+y+'/'+x;
@@ -106,21 +107,26 @@
 
   // two-finger pinch (touch pointers, as a phone sends)
   const ptr=new Map();
-  function ev(type,x,y){return new PointerEvent(type,{pointerId:9,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true,isPrimary:false,button:0,buttons:1});}
-  function ev2(type,x,y){return new PointerEvent(type,{pointerId:8,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true,isPrimary:true,button:0,buttons:1});}
+  function ev(type,x,y){return new PointerEvent(type,{pointerId:2,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true,isPrimary:false,button:0,buttons:1});}
+  function ev2(type,x,y){return new PointerEvent(type,{pointerId:1,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true,isPrimary:true,button:0,buttons:1});}
   function pinch(n,dir){
     const el=canvas(), r=el.getBoundingClientRect(), cx=r.width/2, cy=r.height/2;
     el.dispatchEvent(ev2('pointerdown',cx-60,cy));
     el.dispatchEvent(ev('pointerdown',cx+60,cy));
-    for(let i=0;i<n;i++){
-      const s=dir>0? 1-0.06*(i+1) : 1+0.06*(i+1);
-      const half=Math.max(12,60*s);
-      el.dispatchEvent(ev2('pointermove',cx-half,cy));
-      el.dispatchEvent(ev('pointermove',cx+half,cy));
-    }
-    el.dispatchEvent(ev2('pointerup',cx,cy));
-    el.dispatchEvent(ev('pointerup',cx,cy));
-    setTimeout(readout,150);
+    let i=0;
+    (function step(){
+      if(i<n){
+        const s=dir>0? 1-0.08*(i+1) : 1+0.08*(i+1);
+        const half=Math.max(14,60*s);
+        el.dispatchEvent(ev2('pointermove',cx-half,cy));
+        el.dispatchEvent(ev('pointermove',cx+half,cy));
+        i++; setTimeout(step,16);
+        return;
+      }
+      el.dispatchEvent(ev2('pointerup',cx,cy));
+      el.dispatchEvent(ev('pointerup',cx,cy));
+      setTimeout(readout,200);
+    })();
   }
   document.getElementById('pin').onclick=()=>pinch(6,-1);
   document.getElementById('pout').onclick=()=>pinch(6,1);
