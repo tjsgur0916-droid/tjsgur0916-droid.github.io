@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>QA · zoom & texture</title>
+<style>
+  html,body{margin:0;height:100%;background:#04070e;color:#e9f2ff;font-family:system-ui,sans-serif;overflow:hidden}
+  #globe{position:fixed;inset:0}
+  #globe canvas{touch-action:none}
+  #hud{position:fixed;left:10px;top:10px;z-index:10;background:rgba(8,14,26,.88);border:1px solid rgba(120,190,255,.25);
+       border-radius:12px;padding:10px;font-size:12px;line-height:1.6;min-width:230px}
+  #hud button{margin:2px;padding:5px 8px;border-radius:8px;border:1px solid rgba(120,190,255,.35);
+       background:rgba(30,50,80,.7);color:#dff1ff;font-size:12px;cursor:pointer}
+  #hud b{color:#5ce6ff}
+  .on{background:#1d6fa5 !important;border-color:#5ce6ff !important}
+  #log{margin-top:6px;max-height:110px;overflow:auto;font-family:ui-monospace,monospace;font-size:11px;color:#ffb0b0}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<script src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+</head>
+<body>
+<div id="globe"></div>
+<div id="hud">
+  <div>mode: <b id="mode">texture</b> · alt <b id="alt">–</b> · dist <b id="dist">–</b></div>
+  <div>errors: <b id="errn">0</b> · tiles loaded: <b id="tiles">0</b></div>
+  <div class="row">
+    <button id="mTex">texture</button><button id="mTile">tiles</button>
+  </div>
+  <div class="row">
+    <button id="zin">wheel-in ×6</button><button id="zout">wheel-out ×6</button>
+    <button id="pin">pinch-in ×6</button><button id="pout">pinch-out ×6</button>
+  </div>
+  <div class="row">
+    <button id="goSeoul">서울</button><button id="goYeosu">여수</button>
+    <button id="reset">초기</button><button id="clr">log clear</button>
+  </div>
+  <div id="log"></div>
+</div>
+<script>
+(function(){
+  'use strict';
+  const DIAG={errors:[],tiles:0};
+  window.__qa=DIAG;
+  window.addEventListener('error',e=>{DIAG.errors.push(String(e.message||e.error));log('ERR '+e.message);});
+  window.addEventListener('unhandledrejection',e=>{DIAG.errors.push('promise: '+((e.reason&&e.reason.message)||e.reason));log('REJ '+((e.reason&&e.reason.message)||e.reason));});
+
+  const TEX='https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg';
+  const TILE_URL=(x,y,l)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+l+'/'+y+'/'+x;
+  // alternative: carto voyager
+  const TILE_CARTO=(x,y,l)=>'https://basemaps.cartocdn.com/rastertiles/voyager/'+l+'/'+x+'/'+y+'.png';
+
+  const g=new Globe(document.getElementById('globe'),{rendererConfig:{preserveDrawingBuffer:true,antialias:true},animateIn:false});
+  g.globeImageUrl(TEX)
+   .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+   .backgroundImageUrl('https://unpkg.com/three-globe/example/img/night-sky.png')
+   .showAtmosphere(true).atmosphereColor('#4aa8ff').atmosphereAltitude(0.23)
+   .pointsData([]).htmlElementsData([]);
+  try{const r=g.renderer(); if(r&&r.setPixelRatio) r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));}catch(e){}
+  try{(g.lights()||[]).forEach(l=>{if(l.isAmbientLight)l.intensity=Math.max(l.intensity||0,1.2);
+      if(l.isDirectionalLight)l.intensity=Math.max(l.intensity||0,1.15);});}catch(e){}
+  const c=g.controls();
+  c.autoRotate=false;c.enablePan=false;c.minDistance=140;c.maxDistance=620;
+  if('zoomSpeed' in c) c.zoomSpeed=0.9;
+  if('enableDamping' in c) c.enableDamping=true;
+
+  g.onZoom(()=>readout());
+  g.pointOfView({lat:35.6,lng:129.0,altitude:1.82},0);
+
+  function readout(){
+    const p=g.camera().position; const d=Math.hypot(p.x,p.y,p.z);
+    document.getElementById('alt').textContent=(d/100-1).toFixed(3);
+    document.getElementById('dist').textContent=d.toFixed(1);
+    document.getElementById('errn').textContent=DIAG.errors.length;
+    document.getElementById('tiles').textContent=DIAG.tiles;
+  }
+  setInterval(readout,300);
+
+  function log(m){const el=document.getElementById('log');el.textContent=(m+'\n'+el.textContent).slice(0,4000);}
+  document.getElementById('clr').onclick=()=>{document.getElementById('log').textContent='';};
+
+  function setMode(m){
+    document.getElementById('mode').textContent=m;
+    document.getElementById('mTex').classList.toggle('on',m==='texture');
+    document.getElementById('mTile').classList.toggle('on',m==='tiles');
+    if(m==='tiles'){ g.globeTileEngineUrl(TILE_URL); g.globeTileEngineMaxLevel(17); }
+    else { g.globeTileEngineUrl(null); g.globeImageUrl(TEX); }
+    readout();
+  }
+  window.__setMode=setMode;
+  document.getElementById('mTex').onclick=()=>setMode('texture');
+  document.getElementById('mTile').onclick=()=>setMode('tiles');
+
+  const canvas=()=>document.querySelector('#globe canvas');
+
+  function wheel(n,dir){
+    const el=canvas(), r=el.getBoundingClientRect();
+    for(let i=0;i<n;i++){
+      el.dispatchEvent(new WheelEvent('wheel',{deltaY:dir*120,clientX:r.width/2,clientY:r.height/2,bubbles:true,cancelable:true}));
+    }
+    setTimeout(readout,120);
+  }
+  document.getElementById('zin').onclick=()=>wheel(6,-1);
+  document.getElementById('zout').onclick=()=>wheel(6,1);
+
+  // two-finger pinch (touch pointers, as a phone sends)
+  const ptr=new Map();
+  function ev(type,x,y){return new PointerEvent(type,{pointerId:9,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true,isPrimary:false,button:0,buttons:1});}
+  function ev2(type,x,y){return new PointerEvent(type,{pointerId:8,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true,isPrimary:true,button:0,buttons:1});}
+  function pinch(n,dir){
+    const el=canvas(), r=el.getBoundingClientRect(), cx=r.width/2, cy=r.height/2;
+    el.dispatchEvent(ev2('pointerdown',cx-60,cy));
+    el.dispatchEvent(ev('pointerdown',cx+60,cy));
+    for(let i=0;i<n;i++){
+      const s=dir>0? 1-0.06*(i+1) : 1+0.06*(i+1);
+      const half=Math.max(12,60*s);
+      el.dispatchEvent(ev2('pointermove',cx-half,cy));
+      el.dispatchEvent(ev('pointermove',cx+half,cy));
+    }
+    el.dispatchEvent(ev2('pointerup',cx,cy));
+    el.dispatchEvent(ev('pointerup',cx,cy));
+    setTimeout(readout,150);
+  }
+  document.getElementById('pin').onclick=()=>pinch(6,-1);
+  document.getElementById('pout').onclick=()=>pinch(6,1);
+
+  function go(lat,lng,alt){g.pointOfView({lat,lng,altitude:alt},0);setTimeout(readout,200);}
+  document.getElementById('goSeoul').onclick=()=>go(37.5665,126.9780,0.42);
+  document.getElementById('goYeosu').onclick=()=>go(34.7604,127.6622,0.42);
+  document.getElementById('reset').onclick=()=>go(35.6,129.0,1.82);
+
+  setMode('texture');
+  // count loaded tile images
+  const origImg=window.Image;
+  const obs=new PerformanceObserver(list=>{list.getEntries().forEach(e=>{if(/arcgisonline|cartocdn/.test(e.name)){DIAG.tiles++;}});});
+  try{obs.observe({type:'resource',buffered:true});}catch(e){}
+  window.__go=go;window.__wheel=wheel;window.__pinch=pinch;
+})();
+</script>
+</body>
+</html>
