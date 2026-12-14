@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>구리 · @guri.days</title>
+<meta name="description" content="세상 억울한 일 다 겪는 1인칭 너구리 구리. 채널과 요즘 쓰는 것들을 한 곳에 모았습니다." />
+<meta name="theme-color" content="#F8F5EE" />
+<link rel="icon" href="avatar.jpg" />
+<link rel="apple-touch-icon" href="avatar.jpg" />
+<meta property="og:type" content="profile" />
+<meta property="og:title" content="구리 · @guri.days" />
+<meta property="og:description" content="세상 억울한 일 다 겪는 1인칭 너구리 구리. 채널과 요즘 쓰는 것들." />
+<meta property="og:image" content="https://tjsgur0916-droid.github.io/guri/avatar.jpg" />
+<meta name="twitter:card" content="summary" />
+<style>
+  :root {
+    --cream: #F8F5EE;
+    --sage: #6F8B74;
+    --sage-soft: #EAF0E9;
+    --ink: #2A2520;
+    --muted: #7C7365;
+    --line: rgba(42, 37, 32, .07);
+    --card: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    background-image: radial-gradient(120% 55% at 50% 0%, #F3EFE1 0%, rgba(243, 239, 225, 0) 70%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+      "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    padding: max(30px, env(safe-area-inset-top)) 18px calc(38px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .wrap { width: 100%; max-width: 480px; }
+
+  /* ---------- profile ---------- */
+  .profile { text-align: center; padding: 6px 0 22px; }
+  .avatar {
+    width: 108px; height: 108px; margin: 0 auto 16px;
+    border-radius: 50%; overflow: hidden; background: #E9E4D8;
+    box-shadow: 0 0 0 4px #FFFFFF, 0 10px 24px -12px rgba(42, 37, 32, .45);
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .handle {
+    margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.02em;
+    line-height: 1.3;
+  }
+  .bio {
+    margin: 7px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted);
+    word-break: keep-all;
+  }
+
+  /* ---------- disclosure ---------- */
+  .notice {
+    display: flex; gap: 9px; align-items: flex-start;
+    background: rgba(255, 255, 255, .62);
+    border: 1px solid rgba(111, 139, 116, .26);
+    border-radius: 14px;
+    padding: 11px 13px;
+    margin: 0 0 26px;
+  }
+  .notice .tag {
+    flex: 0 0 auto; font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+    color: var(--sage); background: var(--sage-soft); border-radius: 6px;
+    padding: 3px 6px; line-height: 1.2; margin-top: 1px;
+  }
+  .notice p { margin: 0; font-size: 11.5px; line-height: 1.6; color: #6C655A; word-break: keep-all; }
+
+  /* ---------- sections ---------- */
+  section { margin-bottom: 30px; }
+  .sec-head { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 12px; }
+  .sec-head h2 {
+    margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; color: var(--ink);
+  }
+  .sec-head .dot {
+    width: 5px; height: 5px; border-radius: 50%; background: var(--sage);
+    display: inline-block; transform: translateY(-2px);
+  }
+  .sec-head .note { font-size: 11.5px; color: #9A9081; margin-left: auto; }
+
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+
+  .card {
+    display: flex; align-items: center; gap: 13px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 13px 14px;
+    text-decoration: none; color: inherit;
+    box-shadow: 0 1px 2px rgba(42, 37, 32, .04);
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  .card:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -12px rgba(42, 37, 32, .5); border-color: rgba(111,139,116,.3); }
+  .card:active { transform: scale(.985); }
+  .card:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
+
+  .ico {
+    flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px;
+    background: var(--sage-soft); color: var(--sage);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ico svg { width: 20px; height: 20px; display: block; }
+  .ico.emoji { font-size: 19px; line-height: 1; background: #F4F1E6; }
+  .product .ico.emoji { background: #F5F1E5; }
+
+  .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+  .sub { font-size: 12px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
+  .arrow { margin-left: auto; color: #C6BCAC; font-size: 20px; line-height: 1; padding-left: 4px; }
+  .product .arrow { color: var(--sage); opacity: .45; }
+
+  /* ---------- footer ---------- */
+  footer {
+    margin-top: 6px; padding-top: 18px; border-top: 1px solid rgba(42, 37, 32, .08);
+    text-align: center; font-size: 11px; line-height: 1.7; color: #A0968A;
+  }
+  footer .who { color: #8A8175; font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+    .card:hover, .card:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="profile">
+    <div class="avatar"><img src="avatar.jpg" alt="크림 니트를 입은 너구리 구리" width="108" height="108" /></div>
+    <h1 class="handle">@guri.days</h1>
+    <p class="bio">세상 억울한 일 다 겪는 1인칭 너구리 🦝</p>
+  </header>
+
+  <div class="notice" role="note" aria-label="대가성 문구 안내">
+    <span class="tag">광고 안내</span>
+    <p>이 페이지의 일부 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </div>
+
+  <section aria-labelledby="sec-channel">
+    <div class="sec-head">
+      <span class="dot" aria-hidden="true"></span>
+      <h2 id="sec-channel">구리 채널</h2>
+      <span class="note">매일 하나씩 올립니다</span>
+    </div>
+    <div class="cards">
+        <a class="card channel" href="https://www.instagram.com/guri.days/" target="_blank" rel="noopener noreferrer">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></span>
+          <span class="txt">
+            <span class="title">인스타그램</span>
+            <span class="sub">@guri.days · 일상 사진</span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="card channel" href="https://www.threads.com/@guri.days" target="_blank" rel="noopener noreferrer">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></span>
+          <span class="txt">
+            <span class="title">스레드</span>
+            <span class="sub">@guri.days · 매일 짧은 글</span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="card channel" href="https://t.me/maxdiscount_kr" target="_blank" rel="noopener noreferrer">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
+          <span class="txt">
+            <span class="title">텔레그램 역대가 핫딜방</span>
+            <span class="sub">가격 내려간 것만 골라 올림</span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="sec-pick">
+    <div class="sec-head">
+      <span class="dot" aria-hidden="true"></span>
+      <h2 id="sec-pick">구리의 요즘 추천템</h2>
+      <span class="note">써보고 남긴 것들</span>
+    </div>
+    <div class="cards">
+        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=6746447827&itemId=2236083935" target="_blank" rel="noopener noreferrer sponsored">
+          <span class="ico emoji" aria-hidden="true">🛏️</span>
+          <span class="txt">
+            <span class="title">겨울 침대용 온수매트</span>
+            <span class="sub">물을 데워 순환시키는 방식 · 타이머는 없는 모델</span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=5729941334&itemId=9611923836" target="_blank" rel="noopener noreferrer sponsored">
+          <span class="ico emoji" aria-hidden="true">🥿</span>
+          <span class="txt">
+            <span class="title">겨울 방한 털 슬리퍼</span>
+            <span class="sub">실내에서 신는 기본템 · 후기가 8천 개 넘게 쌓임</span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=6362095588&itemId=13435320771" target="_blank" rel="noopener noreferrer sponsored">
+          <span class="ico emoji" aria-hidden="true">🧥</span>
+          <span class="txt">
+            <span class="title">USB 발열조끼</span>
+            <span class="sub">보조배터리를 꽂아 쓰는 방식 · 몸통만 데움</span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=8394671274&itemId=20698135670" target="_blank" rel="noopener noreferrer sponsored">
+          <span class="ico emoji" aria-hidden="true">🔥</span>
+          <span class="txt">
+            <span class="title">허리 온열 찜질기</span>
+            <span class="sub">전원선을 꽂아 쓰는 평판형 · 30분·1시간 자동 꺼짐</span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=6126022361&itemId=11647078999" target="_blank" rel="noopener noreferrer sponsored">
+          <span class="ico emoji" aria-hidden="true">💧</span>
+          <span class="txt">
+            <span class="title">초음파 가습기</span>
+            <span class="sub">무드등이 같이 달린 대용량 · 물통이 커서 하루 한 번이면 됨</span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="who">구리 · @guri.days</div>
+    <div>문의는 인스타그램 DM으로 주세요.</div>
+  </footer>
+
+</main>
+</body>
+</html>
