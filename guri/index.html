@@ -3,152 +3,447 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>구리 · @guri.days</title>
-<meta name="description" content="세상 억울한 일 다 겪는 1인칭 너구리 구리. 채널과 요즘 쓰는 것들을 한 곳에 모았습니다." />
+<title>구리 · 세상 억울한 너구리의 생활 해결템</title>
+<meta name="description" content="세상 억울한 일 다 겪는 1인칭 너구리 구리. 채널과 요즘 건진 생활 해결템을 한 곳에 모았습니다." />
 <meta name="theme-color" content="#F8F5EE" />
 <link rel="icon" href="avatar.jpg" />
 <link rel="apple-touch-icon" href="avatar.jpg" />
 <meta property="og:type" content="profile" />
-<meta property="og:title" content="구리 · @guri.days" />
+<meta property="og:site_name" content="구리 · @guri.days" />
+<meta property="og:title" content="구리 · 세상 억울한 너구리의 생활 해결템" />
 <meta property="og:description" content="세상 억울한 일 다 겪는 1인칭 너구리 구리. 채널과 요즘 쓰는 것들." />
 <meta property="og:image" content="https://guri-days.github.io/avatar.jpg" />
+<meta property="og:url" content="https://guri-days.github.io/" />
 <meta name="twitter:card" content="summary" />
 <style>
+  /* ==========================================================================
+     구리 상점 · sage / warm cream / deep charcoal
+     ========================================================================== */
   :root {
     --cream: #F8F5EE;
+    --cream-2: #F1EBDC;
+    --card: #FFFDF8;
     --sage: #6F8B74;
-    --sage-soft: #EAF0E9;
-    --ink: #2A2520;
+    --sage-deep: #475F4D;
+    --sage-soft: #E9EFE5;
+    --ink: #22201C;
+    --charcoal: #2A2520;
     --muted: #7C7365;
-    --line: rgba(42, 37, 32, .07);
-    --card: #FFFFFF;
+    --faint: #9C9285;
+    --line: rgba(34, 32, 28, .09);
+    --line-strong: rgba(34, 32, 28, .16);
+    --clay: #B96B45;
+    --r-lg: 28px;
+    --r-md: 20px;
+    --r-sm: 14px;
+    --shadow-card: 0 1px 0 #FFFFFF inset, 0 10px 24px -22px rgba(42, 37, 32, .75);
+    --shadow-hover: 0 22px 36px -26px rgba(42, 37, 32, .8);
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    background: var(--cream);
-    background-image: radial-gradient(120% 55% at 50% 0%, #F3EFE1 0%, rgba(243, 239, 225, 0) 70%);
+    margin: 0;
+    padding: max(18px, env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));
+    background-color: var(--cream);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(111, 139, 116, .11) 1px, transparent 0),
+      radial-gradient(125% 60% at 50% -8%, #F5F0E1 0%, rgba(245, 240, 225, 0) 66%);
+    background-size: 22px 22px, auto;
+    background-attachment: fixed, scroll;
     color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
-      "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+      "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    padding: max(30px, env(safe-area-inset-top)) 18px calc(38px + env(safe-area-inset-bottom));
-    display: flex;
-    justify-content: center;
-    min-height: 100vh;
+    color-scheme: light;
   }
-  .wrap { width: 100%; max-width: 480px; }
+  .wrap { width: 100%; max-width: 1060px; margin: 0 auto; }
+  a { color: inherit; }
 
-  /* ---------- profile ---------- */
-  .profile { text-align: center; padding: 6px 0 22px; }
+  /* ---------- greeting banner ---------- */
+  .greet {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px;
+    align-items: center;
+    padding: 18px 18px 18px 16px;
+    border-radius: var(--r-lg);
+    background: linear-gradient(155deg, #FFFDF6 0%, #F4F1E3 46%, #E8EFE4 100%);
+    border: 1.5px solid rgba(111, 139, 116, .34);
+    box-shadow: 0 1px 0 #FFFFFF inset, 0 20px 36px -30px rgba(42, 37, 32, .9);
+  }
+  .avatar-wrap { position: relative; width: 88px; height: 88px; flex: 0 0 auto; }
   .avatar {
-    width: 108px; height: 108px; margin: 0 auto 16px;
-    border-radius: 50%; overflow: hidden; background: #E9E4D8;
-    box-shadow: 0 0 0 4px #FFFFFF, 0 10px 24px -12px rgba(42, 37, 32, .45);
+    width: 88px; height: 88px; border-radius: 50%; overflow: hidden;
+    background: #E9E4D8; box-shadow: 0 0 0 4px #FFFFFF, 0 12px 22px -14px rgba(42, 37, 32, .7);
+    transition: transform .4s cubic-bezier(.2, .8, .3, 1.4);
   }
   .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .handle {
-    margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.02em;
-    line-height: 1.3;
+  .greet:hover .avatar { transform: rotate(-4deg) scale(1.03); }
+  .sticker {
+    position: absolute; left: 50%; top: -9px; transform: translateX(-50%) rotate(-7deg);
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--sage-deep); color: #F6F2E6;
+    font-size: 10px; font-weight: 800; letter-spacing: .01em; white-space: nowrap;
+    box-shadow: 2px 2px 0 rgba(42, 37, 32, .18);
   }
-  .bio {
-    margin: 7px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted);
+  .greet-body { min-width: 0; }
+  .bubble {
+    position: relative; margin: 0 0 10px;
+    padding: 9px 12px;
+    background: #FFFEF9; border: 1.5px solid rgba(34, 32, 28, .11);
+    border-radius: 14px;
+    font-size: 12.5px; line-height: 1.5; color: #4B463D;
     word-break: keep-all;
   }
+  .bubble::before {
+    content: ""; position: absolute; left: -6px; top: 15px; width: 10px; height: 10px;
+    background: #FFFEF9; border-left: 1.5px solid rgba(34, 32, 28, .11);
+    border-bottom: 1.5px solid rgba(34, 32, 28, .11); transform: rotate(45deg);
+  }
+  .handle {
+    margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.035em; line-height: 1.25;
+    display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
+  }
+  .handle .at { font-size: 12.5px; font-weight: 600; color: var(--sage-deep); letter-spacing: 0; }
+  .bio { margin: 5px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); word-break: keep-all; }
 
   /* ---------- disclosure ---------- */
   .notice {
-    display: flex; gap: 9px; align-items: flex-start;
+    display: flex; gap: 8px; align-items: flex-start;
+    margin: 12px 0 0; padding: 9px 12px;
     background: rgba(255, 255, 255, .62);
     border: 1px solid rgba(111, 139, 116, .26);
-    border-radius: 14px;
-    padding: 11px 13px;
-    margin: 0 0 26px;
+    border-radius: var(--r-sm);
   }
   .notice .tag {
-    flex: 0 0 auto; font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
-    color: var(--sage); background: var(--sage-soft); border-radius: 6px;
-    padding: 3px 6px; line-height: 1.2; margin-top: 1px;
+    flex: 0 0 auto; margin-top: 1px; padding: 2px 6px; border-radius: 6px;
+    background: var(--sage-soft); color: var(--sage-deep);
+    font-size: 10px; font-weight: 800; letter-spacing: .04em; line-height: 1.3;
   }
-  .notice p { margin: 0; font-size: 11.5px; line-height: 1.6; color: #6C655A; word-break: keep-all; }
+  .notice p { margin: 0; font-size: 11px; line-height: 1.6; color: #6C655A; word-break: keep-all; }
 
-  /* ---------- sections ---------- */
-  section { margin-bottom: 30px; }
-  .sec-head { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 12px; }
-  .sec-head h2 {
-    margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; color: var(--ink);
+  /* ---------- channel chips ---------- */
+  .channels {
+    display: flex; gap: 8px; overflow-x: auto; padding: 16px 2px 2px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
+  .channels::-webkit-scrollbar { display: none; }
+  .ch {
+    display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto;
+    padding: 9px 14px; border-radius: 999px;
+    background: var(--card); border: 1.5px solid var(--line);
+    text-decoration: none; font-size: 12.5px; font-weight: 700; color: var(--ink);
+    white-space: nowrap;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .ch svg { width: 16px; height: 16px; display: block; color: var(--sage-deep); }
+  .ch .ch-sub { font-weight: 500; color: var(--faint); font-size: 11px; }
+  .ch:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
+  @media (hover: hover) {
+    .ch:hover { transform: translateY(-2px); border-color: rgba(111, 139, 116, .5); box-shadow: 0 10px 18px -14px rgba(42, 37, 32, .8); background: #FFFFFF; }
+  }
+
+  /* ---------- section head ---------- */
+  .sec-head { display: flex; align-items: baseline; gap: 9px; margin: 28px 2px 10px; }
+  .sec-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -.025em; }
   .sec-head .dot {
-    width: 5px; height: 5px; border-radius: 50%; background: var(--sage);
-    display: inline-block; transform: translateY(-2px);
+    width: 6px; height: 6px; border-radius: 50%; background: var(--sage);
+    box-shadow: 0 0 0 3px rgba(111, 139, 116, .18); flex: 0 0 auto;
   }
-  .sec-head .note { font-size: 11.5px; color: #9A9081; margin-left: auto; }
+  .sec-head .note {
+    margin-left: auto; font-size: 11.5px; color: #857C70;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
 
-  .cards { display: flex; flex-direction: column; gap: 10px; }
+  /* ---------- hero ---------- */
+  .hero-label {
+    display: flex; align-items: center; gap: 7px;
+    margin: 0 2px 8px; font-size: 12px; font-weight: 800; letter-spacing: .01em;
+    color: var(--sage-deep);
+  }
+  .hero-label::before { content: "🦝"; font-size: 13px; }
+  .hero-label .live {
+    margin-left: 2px; padding: 1px 7px; border-radius: 999px;
+    background: rgba(185, 107, 69, .12); color: var(--clay);
+    font-size: 10px; font-weight: 800; letter-spacing: .02em;
+  }
+  #hero .card.product {
+    position: relative;
+    display: grid;
+    grid-template-columns: clamp(112px, 30%, 232px) 1fr;
+    grid-template-areas: "thumb txt" "thumb meta" "thumb note" "thumb cta";
+    align-items: start; column-gap: 16px; row-gap: 0;
+    padding: 14px;
+    border-radius: 26px;
+    background: linear-gradient(148deg, #FFFEF8 0%, #F6F4E8 52%, #EAF0E6 100%);
+    border: 1.5px solid rgba(111, 139, 116, .48);
+    box-shadow: 0 1px 0 #FFFFFF inset, 0 26px 44px -34px rgba(42, 37, 32, .95);
+  }
+  #hero .thumb-wrap {
+    grid-area: thumb; align-self: start;
+    width: 100%; aspect-ratio: 1 / 1;
+    background: #FFFFFF; border: 1px solid var(--line);
+    border-radius: 18px; overflow: hidden;
+  }
+  #hero .txt { grid-area: txt; padding: 2px 0 0; }
+  #hero .title { font-size: clamp(16px, 3.4vw, 21px); -webkit-line-clamp: 2; }
+  #hero .sub { font-size: 12px; -webkit-line-clamp: 2; }
+  #hero .comment { font-size: 13px; padding-left: 10px; -webkit-line-clamp: 3; }
+  #hero .meta { grid-area: meta; margin-top: 8px; }
+  #hero .note-line { grid-area: note; margin-top: 4px; }
+  #hero .price { font-size: clamp(19px, 4vw, 24px); }
+  #hero .cta {
+    grid-area: cta; justify-self: start; align-self: end;
+    margin-top: 12px; padding: 9px 16px;
+    border: 0; border-radius: 999px;
+    background: var(--charcoal); color: #FBF7EC;
+    box-shadow: 0 12px 18px -14px rgba(42, 37, 32, .9);
+    font-size: 13px;
+  }
+  #hero .cta .arw { color: #D8E3D4; }
+  #hero .card.product:focus-visible { outline: 2px solid var(--sage-deep); outline-offset: 3px; }
+  .pill-today {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    padding: 3px 9px; border-radius: 999px; transform: rotate(-3deg);
+    background: var(--clay); color: #FFF8F0;
+    font-size: 10px; font-weight: 800; letter-spacing: .02em;
+    box-shadow: 2px 2px 0 rgba(42, 37, 32, .16);
+  }
 
-  .card {
-    display: flex; align-items: center; gap: 13px;
-    background: var(--card);
+  /* ---------- toolbar: search + filters ---------- */
+  .toolbar {
+    position: sticky; top: 6px; z-index: 30;
+    display: flex; flex-direction: column; gap: 9px;
+    margin: 0 0 14px; padding: 10px;
+    border-radius: var(--r-md);
+    background: rgba(249, 246, 238, .88);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+    backdrop-filter: blur(14px) saturate(1.25);
     border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 13px 14px;
+    box-shadow: 0 10px 22px -20px rgba(42, 37, 32, .9);
+  }
+  .search {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: 999px;
+    background: #FFFFFF; border: 1.5px solid var(--line);
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .search:focus-within { border-color: rgba(111, 139, 116, .65); box-shadow: 0 0 0 3px rgba(111, 139, 116, .14); }
+  .search svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--faint); }
+  .search input {
+    flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent;
+    font: inherit; font-size: 13.5px; color: var(--ink); padding: 2px 0;
+  }
+  .search input::placeholder { color: #A9A093; }
+  .search input::-webkit-search-cancel-button,
+  .search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+  .chip-stack { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .search .clear {
+    flex: 0 0 auto; width: 20px; height: 20px; padding: 0;
+    display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: var(--sage-soft); color: var(--sage-deep);
+    font-size: 12px; font-weight: 800; cursor: pointer; line-height: 1;
+  }
+  .search .clear:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; padding: 6px 11px; border-radius: 999px;
+    background: #FFFFFF; border: 1.5px solid var(--line);
+    color: #5E574C; font-family: inherit; font-size: 12px; font-weight: 700;
+    white-space: nowrap; cursor: pointer;
+    transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
+  }
+  .chip:active { transform: scale(.96); }
+  .chip:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+  .chip[aria-pressed="true"] {
+    background: var(--sage-deep); border-color: var(--sage-deep); color: #F7F3E8;
+    box-shadow: 0 8px 14px -12px rgba(42, 37, 32, .9);
+  }
+  .chip-row.price .chip[aria-pressed="true"] { background: var(--charcoal); border-color: var(--charcoal); }
+
+  /* ---------- product grid ---------- */
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .card.product {
+    --d: 0;
+    display: flex; flex-direction: column;
+    padding: 9px 9px 11px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-md);
     text-decoration: none; color: inherit;
-    box-shadow: 0 1px 2px rgba(42, 37, 32, .04);
-    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    box-shadow: var(--shadow-card);
+    transition: transform .22s cubic-bezier(.22, .61, .36, 1), box-shadow .22s ease, border-color .22s ease;
   }
-  .card:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -12px rgba(42, 37, 32, .5); border-color: rgba(111,139,116,.3); }
-  .card:active { transform: scale(.985); }
-  .card:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
-
-  .ico {
-    flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px;
-    background: var(--sage-soft); color: var(--sage);
-    display: flex; align-items: center; justify-content: center;
+  .js .card.product {
+    animation: rise .55s cubic-bezier(.22, .61, .36, 1) both;
+    animation-delay: calc(var(--d) * .07s);
   }
-  .ico svg { width: 20px; height: 20px; display: block; }
-  .ico.emoji { font-size: 19px; line-height: 1; background: #F4F1E6; }
-  .product .ico.emoji { background: #F5F1E5; }
+  @keyframes rise { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+  .card.product .thumb-wrap {
+    display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
+    border-radius: 15px; background: #FFFFFF; border: 1px solid var(--line);
+  }
+  .card.product .prod-thumb {
+    display: block; width: 100%; height: 100%; object-fit: contain;
+    padding: 8px; background: #FFFFFF;
+    transition: transform .45s cubic-bezier(.22, .61, .36, 1);
+  }
+  .card.product .txt {
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 9px 3px 0; min-width: 0;
+  }
+  .card.product .title {
+    font-size: 13.5px; font-weight: 700; line-height: 1.35; letter-spacing: -.02em;
+    color: var(--ink); word-break: keep-all;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card.product .sub {
+    font-size: 11px; line-height: 1.45; color: var(--muted); word-break: keep-all;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card.product .comment {
+    margin-top: 4px; padding-left: 8px;
+    border-left: 2px solid rgba(111, 139, 116, .45);
+    font-size: 11.5px; line-height: 1.45; color: var(--sage-deep); word-break: keep-all;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card.product .meta {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin: 8px 3px 0;
+  }
+  .card.product .price {
+    font-size: 16px; font-weight: 800; letter-spacing: -.03em; color: var(--charcoal);
+    font-variant-numeric: tabular-nums;
+  }
+  .card.product .price .won { font-size: .68em; font-weight: 700; margin-left: 1px; color: #6B6459; }
+  .card.product .badge {
+    padding: 2px 6px; border-radius: 6px; font-size: 9.5px; font-weight: 800; letter-spacing: .01em;
+    white-space: nowrap;
+  }
+  .card.product .badge.save { background: rgba(185, 107, 69, .14); color: #A85E3B; }
+  .card.product .badge.low { background: var(--sage-soft); color: var(--sage-deep); }
+  .card.product .note-line {
+    display: block; margin: 3px 3px 0; font-size: 10.5px; color: #857C70;
+    font-variant-numeric: tabular-nums;
+  }
+  .card.product .cta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 10px 0 0; margin-top: auto; padding-top: 13px;
+    border-top: 1px dashed var(--line-strong);
+    font-size: 12px; font-weight: 800; color: var(--sage-deep);
+  }
+  .card.product .cta .arw { transition: transform .22s ease; font-size: 13px; }
+  .card.product:active { transform: scale(.99); }
+  .card.product:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
+  @media (hover: hover) {
+    .card.product:hover {
+      transform: translateY(-4px); border-color: rgba(111, 139, 116, .45);
+      box-shadow: var(--shadow-hover);
+    }
+    .card.product:hover .prod-thumb { transform: scale(1.06) rotate(-.8deg); }
+    .card.product:hover .cta .arw { transform: translate(2px, -2px); }
+  }
 
-  .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
-  .sub { font-size: 12px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
-  .arrow { margin-left: auto; color: #C6BCAC; font-size: 20px; line-height: 1; padding-left: 4px; }
-  .product .arrow { color: var(--sage); opacity: .45; }
+  .empty {
+    margin: 18px 0 0; padding: 26px 16px; text-align: center;
+    border: 1.5px dashed var(--line-strong); border-radius: var(--r-md);
+    background: rgba(255, 255, 255, .5);
+    font-size: 13px; color: var(--muted); word-break: keep-all;
+  }
+  .empty strong { display: block; margin-bottom: 4px; font-size: 15px; color: var(--ink); }
 
   /* ---------- footer ---------- */
   footer {
-    margin-top: 6px; padding-top: 18px; border-top: 1px solid rgba(42, 37, 32, .08);
-    text-align: center; font-size: 11px; line-height: 1.7; color: #A0968A;
+    margin-top: 32px; padding-top: 18px;
+    border-top: 1px solid rgba(34, 32, 28, .1);
+    text-align: center; font-size: 11.5px; line-height: 1.75; color: #857C70;
   }
-  footer .who { color: #8A8175; font-weight: 600; }
+  footer .who { color: var(--muted); font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; }
+  footer .disc {
+    display: block; margin-top: 12px; padding: 11px 13px; text-align: left;
+    background: rgba(255, 255, 255, .6);
+    border: 1px dashed rgba(34, 32, 28, .16); border-radius: var(--r-sm);
+    font-size: 11px; line-height: 1.65; color: #7C7365; word-break: keep-all;
+  }
+  footer .disc-note { display: block; margin-top: 6px; font-size: 10.5px; color: #857C70; word-break: keep-all; }
 
+  /* ---------- responsive ---------- */
+  @media (max-width: 559px) {
+    .ch-sub { display: none; }
+  }
+  @media (min-width: 560px) {
+    body { padding-left: 22px; padding-right: 22px; }
+    .greet { padding: 22px; gap: 20px; }
+    .avatar-wrap, .avatar { width: 104px; height: 104px; }
+    .handle { font-size: 24px; }
+    .bubble { font-size: 13.5px; }
+    .bio { font-size: 13px; }
+    .cards { gap: 16px; }
+    .card.product { padding: 11px 11px 13px; }
+    .card.product .title { font-size: 14.5px; }
+    .card.product .sub { font-size: 11.5px; }
+    .card.product .comment { font-size: 12px; }
+    .card.product .price { font-size: 18px; }
+  }
+  @media (min-width: 760px) {
+    body { padding-top: 34px; }
+    .wrap { max-width: 1060px; }
+    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .sec-head h2 { font-size: 17px; }
+    .toolbar { flex-direction: row; align-items: center; gap: 14px; padding: 10px 12px; }
+    .search { flex: 0 0 320px; }
+    .chip-stack { flex: 1 1 auto; gap: 7px; }
+    .chip-row { flex-wrap: wrap; overflow: visible; }
+    #hero .card.product {
+      grid-template-columns: clamp(170px, 22%, 248px) minmax(0, 1fr) auto;
+      grid-template-areas: "thumb txt meta" "thumb txt note" "thumb txt cta";
+      column-gap: 26px;
+      padding: 18px;
+    }
+    #hero .thumb-wrap { align-self: center; }
+    #hero .meta { justify-content: flex-end; margin-top: 2px; }
+    #hero .note-line { text-align: right; margin-top: 2px; }
+    #hero .cta { justify-self: end; }
+    #hero .title { font-size: 23px; }
+    #hero .comment { font-size: 14px; }
+    #hero .cta { padding: 11px 20px; font-size: 13.5px; }
+  }
+  @media (min-width: 1040px) {
+    .greet { padding: 26px 28px; }
+    .cards { gap: 20px; }
+    .card.product .title { font-size: 15.5px; }
+    .card.product .sub { font-size: 12px; }
+    .card.product .comment { font-size: 12.5px; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .card { transition: none; }
-    .card:hover, .card:active { transform: none; }
-  }
-
-  .card .prod-thumb {
-    width: 56px !important;
-    height: 56px !important;
-    min-width: 56px !important;
-    max-width: 56px !important;
-    border-radius: 12px;
-    object-fit: cover;
-    flex-shrink: 0;
-    border: 1px solid rgba(42, 37, 32, 0.08);
-    background: #fff;
-    margin-right: 2px;
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .card.product:hover, .greet:hover .avatar, .card.product:hover .prod-thumb { transform: none; }
   }
 </style>
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 <main class="wrap">
 
-  <header class="profile">
-    <div class="avatar"><img src="avatar.jpg" alt="크림 니트를 입은 너구리 구리" width="108" height="108" /></div>
-    <h1 class="handle">@guri.days</h1>
-    <p class="bio">세상 억울한 일 다 겪는 1인칭 너구리 🦝</p>
+  <!-- ── 캐릭터 인사 배너 ─────────────────────────────────────────────── -->
+  <header class="greet">
+    <div class="avatar-wrap">
+      <div class="avatar">
+        <img src="avatar.jpg" alt="크림 니트를 입은 너구리 구리" width="104" height="104" fetchpriority="high" />
+      </div>
+      <span class="sticker">억울함 100%</span>
+    </div>
+    <div class="greet-body">
+      <p class="bubble">어제도 계단에서 미끄러졌습니다.<br />그래서 오늘 건진 것부터 올려둡니다.</p>
+      <h1 class="handle">구리 <span class="at">@guri.days</span></h1>
+      <p class="bio">세상 억울한 일 다 겪는 1인칭 너구리 🦝 · 직접 겪고 건진 생활템만</p>
+    </div>
   </header>
 
   <div class="notice" role="note" aria-label="대가성 문구 안내">
@@ -156,111 +451,322 @@
     <p>이 페이지의 일부 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   </div>
 
-  <section aria-labelledby="sec-channel">
-    <div class="sec-head">
-      <span class="dot" aria-hidden="true"></span>
-      <h2 id="sec-channel">구리 채널</h2>
-      <span class="note">거의 매일 올립니다</span>
-    </div>
-    <div class="cards">
-        <a class="card channel" href="https://www.instagram.com/guri.days/" target="_blank" rel="noopener noreferrer">
-          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></span>
-          <span class="txt">
-            <span class="title">인스타그램</span>
-            <span class="sub">@guri.days · 일상 사진</span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="card channel" href="https://www.threads.com/@guri.days" target="_blank" rel="noopener noreferrer">
-          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg></span>
-          <span class="txt">
-            <span class="title">스레드</span>
-            <span class="sub">@guri.days · 매일 짧은 글</span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="card channel" href="https://t.me/maxdiscount_kr" target="_blank" rel="noopener noreferrer">
-          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
-          <span class="txt">
-            <span class="title">텔레그램 역대가 핫딜방</span>
-            <span class="sub">가격 내려간 것만 골라 올림</span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-    </div>
-  </section>
+  <!-- ── 채널 빠른 연결 ───────────────────────────────────────────────── -->
+  <nav class="channels" aria-label="구리 채널 바로가기">
+    <a class="ch" href="https://www.instagram.com/guri.days/" target="_blank" rel="noopener noreferrer"
+       title="인스타그램 · @guri.days · 일상 사진">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
+      인스타그램 <span class="ch-sub">일상 사진</span>
+    </a>
+    <a class="ch" href="https://www.threads.com/@guri.days" target="_blank" rel="noopener noreferrer"
+       title="스레드 · @guri.days · 매일 짧은 글">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg>
+      스레드 <span class="ch-sub">매일 짧은 글</span>
+    </a>
+    <a class="ch" href="https://t.me/maxdiscount_kr" target="_blank" rel="noopener noreferrer"
+       title="텔레그램 역대가 핫딜방 · 가격 내려간 것만 골라 올림">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      텔레그램 핫딜 <span class="ch-sub">역대가만</span>
+    </a>
+  </nav>
 
+  <!-- ── 추천템 (히어로 + 그리드) ────────────────────────────────────── -->
   <section aria-labelledby="sec-pick">
     <div class="sec-head">
       <span class="dot" aria-hidden="true"></span>
       <h2 id="sec-pick">구리의 요즘 추천템</h2>
-      <span class="note">스레드에 소개한 것들</span>
+      <span class="note" id="count" aria-live="polite">전체 7건</span>
     </div>
-    <div class="cards">
-        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=9468424160&itemId=28180068840" target="_blank" rel="noopener noreferrer sponsored">
-          <img class="prod-thumb" src="prod-7.jpg" alt="접이식 핸드카트 블랙" />
-          <span class="txt">
-            <span class="title">접이식 핸드카트 (블랙)</span>
-            <span class="sub">택배함에서 계단까지 끌고 오는 4바퀴 · 로켓배송 31,900원 · 리뷰 135개</span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=6130716221&itemId=11689247307" target="_blank" rel="noopener noreferrer sponsored">
-          <img class="prod-thumb" src="prod-6.jpg" alt="충전식 손난로 플랫블랙" />
-          <span class="txt">
-            <span class="title">충전식 손난로 (플랫블랙)</span>
-            <span class="sub">정류장에서 꺼내 쓰는 손바닥 크기 · 일반판매가 24,800원, 지금 14,000원 · 리뷰 5,400개</span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=6746447827&itemId=2236083935" target="_blank" rel="noopener noreferrer sponsored">
-          <img class="prod-thumb" src="prod-1.jpg" alt="겨울 침대용 온수매트" />
-          <span class="txt">
-            <span class="title">겨울 침대용 온수매트</span>
-            <span class="sub">물을 데워 순환시키는 방식 · 타이머는 없는 모델</span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=5729941334&itemId=9611923836" target="_blank" rel="noopener noreferrer sponsored">
-          <img class="prod-thumb" src="prod-2.jpg" alt="겨울 방한 털 슬리퍼" />
-          <span class="txt">
-            <span class="title">겨울 방한 털 슬리퍼</span>
-            <span class="sub">실내에서 신는 기본템 · 후기가 8천 개 넘게 쌓임</span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=6362095588&itemId=13435320771" target="_blank" rel="noopener noreferrer sponsored">
-          <img class="prod-thumb" src="prod-3.jpg" alt="USB 발열조끼" />
-          <span class="txt">
-            <span class="title">USB 발열조끼</span>
-            <span class="sub">보조배터리를 꽂아 쓰는 방식 · 몸통만 데움</span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=8394671274&itemId=20698135670" target="_blank" rel="noopener noreferrer sponsored">
-          <img class="prod-thumb" src="prod-4.jpg" alt="허리 온열 찜질기" />
-          <span class="txt">
-            <span class="title">허리 온열 찜질기</span>
-            <span class="sub">전원선을 꽂아 쓰는 평판형 · 30분·1시간 자동 꺼짐</span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=6126022361&itemId=11647078999" target="_blank" rel="noopener noreferrer sponsored">
-          <img class="prod-thumb" src="prod-5.jpg" alt="초음파 가습기" />
-          <span class="txt">
-            <span class="title">초음파 가습기</span>
-            <span class="sub">무드등이 같이 달린 대용량 · 물통이 커서 하루 한 번이면 됨</span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
+
+    <div class="hero-wrap" id="hero-box" hidden>
+      <p class="hero-label" id="hero-label">구리가 오늘 건진 해결템 <span class="live">지금 쿠팡</span></p>
+      <div id="hero" aria-labelledby="hero-label"></div>
     </div>
+
+    <div class="toolbar">
+      <label class="search" for="q">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"
+               placeholder="어떤 게 억울했어? 예: 손 시려움, 계단" aria-label="상품 검색" />
+        <button class="clear" id="clear" type="button" aria-label="검색어 지우기" hidden>×</button>
+      </label>
+      <div class="chip-stack">
+      <div class="chip-row" role="group" aria-label="태그 필터">
+        <button class="chip" type="button" data-tag="all" aria-pressed="true">전체</button>
+        <button class="chip" type="button" data-tag="겨울" aria-pressed="false">❄️ 겨울</button>
+        <button class="chip" type="button" data-tag="온열" aria-pressed="false">🔥 온열</button>
+        <button class="chip" type="button" data-tag="실내" aria-pressed="false">🏠 실내</button>
+        <button class="chip" type="button" data-tag="이동" aria-pressed="false">🛒 이동</button>
+      </div>
+      <div class="chip-row price" role="group" aria-label="가격 필터">
+        <button class="chip" type="button" data-band="all" aria-pressed="true">가격 전체</button>
+        <button class="chip" type="button" data-band="under20" aria-pressed="false">2만원 이하</button>
+        <button class="chip" type="button" data-band="mid" aria-pressed="false">2~3만원</button>
+        <button class="chip" type="button" data-band="high" aria-pressed="false">3만원 이상</button>
+      </div>
+      </div>
+    </div>
+
+    <div class="cards" id="pick-list">
+      <!-- ┌─ 새 상품 카드 삽입 위치 (구리 8초 영상 자동 제작 자동화 호환) ──────────
+           │ 이 주석 바로 아래에 <a class="card product" ...>…</a> 한 덩어리를 붙이면
+           │ 첫 카드(맨 위)가 자동으로 "구리가 오늘 건진 해결템" 히어로 카드가 되고,
+           │ 나머지는 아래 그리드에 2~3열로 들어갑니다.
+           │ 필수 속성: data-price="28900"(원 단위 숫자만) · data-tags="온열 겨울"(공백 구분)
+           │            data-keywords="검색어 동의어"(선택) · style="--d:0"(선택)
+           │ 필수 구조: <span class="thumb-wrap"><img class="prod-thumb" src="prod-8.jpg" alt="…"></span>
+           │            <span class="txt"><span class="title">…</span><span class="sub">…</span>
+           │            <span class="comment">한 줄 위트</span></span>
+           │            <span class="meta"><span class="price">28,900<span class="won">원</span></span></span>
+           │            <span class="note-line">로켓배송 · 리뷰 135개</span>
+           │            <span class="cta">쿠팡에서 보기<span class="arw" aria-hidden="true">↗</span></span>
+           │ data-price 가 없으면 가격 필터에서만 빠지고 검색·전체 보기에는 그대로 나옵니다.
+           └────────────────────────────────────────────────────────────────────── -->
+
+      <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=9468424160&itemId=28180068840"
+         target="_blank" rel="noopener noreferrer sponsored"
+         data-price="28900" data-tags="이동" data-keywords="핸드카트 카트 손수레 접이식 택배 무인택배함 계단 옮기기" style="--d:0">
+        <span class="thumb-wrap"><img class="prod-thumb" src="prod-7.jpg" alt="접이식 핸드카트 블랙" width="400" height="400" loading="eager" decoding="async" /></span>
+        <span class="txt">
+          <span class="title">접이식 핸드카트 (블랙)</span>
+          <span class="sub">택배함에서 계단까지 끌고 오는 4바퀴</span>
+          <span class="comment">한 번 펴면 상자가 얌전히 따라옵니다. 계단만 빼고.</span>
+        </span>
+        <span class="meta">
+          <span class="price">28,900<span class="won">원</span></span>
+          <span class="badge save">오늘 3,000원↓</span>
+        </span>
+        <span class="note-line">로켓배송 · 리뷰 135개</span>
+        <span class="cta">쿠팡에서 보기<span class="arw" aria-hidden="true">↗</span></span>
+      </a>
+
+      <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=6130716221&itemId=11689247307"
+         target="_blank" rel="noopener noreferrer sponsored"
+         data-price="14000" data-tags="겨울 온열" data-keywords="손난로 충전식 보조배터리 정류장 출근" style="--d:1">
+        <span class="thumb-wrap"><img class="prod-thumb" src="prod-6.jpg" alt="충전식 손난로 플랫블랙" width="200" height="200" loading="lazy" decoding="async" /></span>
+        <span class="txt">
+          <span class="title">충전식 손난로 (플랫블랙)</span>
+          <span class="sub">정류장에서 꺼내 쓰는 손바닥 크기</span>
+          <span class="comment">꺼내는 순간 손부터 살아납니다.</span>
+        </span>
+        <span class="meta">
+          <span class="price">14,000<span class="won">원</span></span>
+        </span>
+        <span class="note-line">로켓배송 · 리뷰 5,406개</span>
+        <span class="cta">쿠팡에서 보기<span class="arw" aria-hidden="true">↗</span></span>
+      </a>
+
+      <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=6746447827&itemId=2236083935"
+         target="_blank" rel="noopener noreferrer sponsored"
+         data-price="135590" data-tags="겨울 온열 실내" data-keywords="온수매트 침대 매트 전기장판 물매트" style="--d:2">
+        <span class="thumb-wrap"><img class="prod-thumb" src="prod-1.jpg" alt="겨울 침대용 온수매트" width="200" height="200" loading="lazy" decoding="async" /></span>
+        <span class="txt">
+          <span class="title">겨울 침대용 온수매트</span>
+          <span class="sub">물을 데워 순환시키는 방식 · 타이머는 없는 모델</span>
+          <span class="comment">발은 여름인데 물통은 제가 채웁니다.</span>
+        </span>
+        <span class="meta">
+          <span class="price">135,590<span class="won">원</span></span>
+        </span>
+        <span class="note-line">로켓배송</span>
+        <span class="cta">쿠팡에서 보기<span class="arw" aria-hidden="true">↗</span></span>
+      </a>
+
+      <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=5729941334&itemId=9611923836"
+         target="_blank" rel="noopener noreferrer sponsored"
+         data-price="12200" data-tags="겨울 실내" data-keywords="슬리퍼 털실내화 실내화 방한" style="--d:3">
+        <span class="thumb-wrap"><img class="prod-thumb" src="prod-2.jpg" alt="겨울 방한 털 슬리퍼" width="200" height="200" loading="lazy" decoding="async" /></span>
+        <span class="txt">
+          <span class="title">겨울 방한 털 슬리퍼</span>
+          <span class="sub">실내에서 신는 기본템</span>
+          <span class="comment">양말 벗는 순간, 이 한 켤레가 전부입니다.</span>
+        </span>
+        <span class="meta">
+          <span class="price">12,200<span class="won">원</span></span>
+        </span>
+        <span class="note-line">로켓배송 · 리뷰 6,677개</span>
+        <span class="cta">쿠팡에서 보기<span class="arw" aria-hidden="true">↗</span></span>
+      </a>
+
+      <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=6362095588&itemId=13435320771"
+         target="_blank" rel="noopener noreferrer sponsored"
+         data-price="27400" data-tags="겨울 온열 이동" data-keywords="발열조끼 온열조끼 보조배터리 USB 조끼" style="--d:4">
+        <span class="thumb-wrap"><img class="prod-thumb" src="prod-3.jpg" alt="USB 발열조끼" width="200" height="200" loading="lazy" decoding="async" /></span>
+        <span class="txt">
+          <span class="title">USB 발열조끼</span>
+          <span class="sub">보조배터리를 꽂아 쓰는 방식 · 몸통만 데움</span>
+          <span class="comment">몸통만 데워줍니다. 팔은 알아서.</span>
+        </span>
+        <span class="meta">
+          <span class="price">27,400<span class="won">원</span></span>
+          <span class="badge low">역대최저</span>
+        </span>
+        <span class="note-line">로켓배송 · 리뷰 2,603개</span>
+        <span class="cta">쿠팡에서 보기<span class="arw" aria-hidden="true">↗</span></span>
+      </a>
+
+      <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=8394671274&itemId=20698135670"
+         target="_blank" rel="noopener noreferrer sponsored"
+         data-price="38900" data-tags="온열 실내" data-keywords="찜질기 허리 온열 찜질 온열기" style="--d:5">
+        <span class="thumb-wrap"><img class="prod-thumb" src="prod-4.jpg" alt="허리 온열 찜질기" width="200" height="200" loading="lazy" decoding="async" /></span>
+        <span class="txt">
+          <span class="title">허리 온열 찜질기</span>
+          <span class="sub">전원선을 꽂아 쓰는 평판형 · 30분·1시간 자동 꺼짐</span>
+          <span class="comment">허리 숙일 때 30분 타이머가 고맙습니다.</span>
+        </span>
+        <span class="meta">
+          <span class="price">38,900<span class="won">원</span></span>
+        </span>
+        <span class="note-line">로켓배송 · 리뷰 4,580개</span>
+        <span class="cta">쿠팡에서 보기<span class="arw" aria-hidden="true">↗</span></span>
+      </a>
+
+      <a class="card product" href="https://link.coupang.com/re/AFFSDP?lptag=AF4256096&subid=guri_profile&pageKey=6126022361&itemId=11647078999"
+         target="_blank" rel="noopener noreferrer sponsored"
+         data-price="23800" data-tags="겨울 실내" data-keywords="가습기 초음파 무드등 건조 물통" style="--d:6">
+        <span class="thumb-wrap"><img class="prod-thumb" src="prod-5.jpg" alt="초음파 가습기" width="200" height="200" loading="lazy" decoding="async" /></span>
+        <span class="txt">
+          <span class="title">초음파 가습기</span>
+          <span class="sub">무드등이 같이 달린 대용량 · 물통이 커서 하루 한 번이면 됨</span>
+          <span class="comment">하루 한 번이면 됩니다. 그 한 번을 잊지만.</span>
+        </span>
+        <span class="meta">
+          <span class="price">23,800<span class="won">원</span></span>
+        </span>
+        <span class="note-line">로켓배송 · 리뷰 16,692개</span>
+        <span class="cta">쿠팡에서 보기<span class="arw" aria-hidden="true">↗</span></span>
+      </a>
+    </div>
+
+    <p class="empty" id="empty" hidden>
+      <strong>구리도 못 찾았습니다</strong>
+      다른 말로 검색하거나 필터를 풀어봐 주세요.
+    </p>
   </section>
 
   <footer>
     <div class="who">구리 · @guri.days</div>
     <div>문의는 인스타그램 DM으로 주세요.</div>
+    <span class="disc">이 페이지의 일부 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span>
+    <span class="disc-note">표시 가격은 2026-12-16 로우차트 관측가 기준이며, 실제 판매가는 쿠팡에서 확인해 주세요.</span>
   </footer>
 
 </main>
+
+<noscript>
+  <style>.toolbar, #hero-box { display: none !important; }</style>
+</noscript>
+
+<script>
+(function () {
+  "use strict";
+  var list = document.getElementById("pick-list");
+  if (!list) return;
+
+  var heroBox = document.getElementById("hero-box");
+  var heroSlot = document.getElementById("hero");
+  var countEl = document.getElementById("count");
+  var emptyEl = document.getElementById("empty");
+  var input = document.getElementById("q");
+  var clearBtn = document.getElementById("clear");
+
+  var state = { tag: "all", band: "all", q: "" };
+  var heroCard = null;
+  var gridCards = [];
+
+  // ---- first card becomes the hero ("구리가 오늘 건진 해결템") -------------
+  var cards = Array.prototype.slice.call(list.querySelectorAll(".card.product"));
+  if (cards.length) {
+    var first = cards[0];
+    heroCard = first.cloneNode(true);
+    heroCard.removeAttribute("hidden");
+    var pill = document.createElement("span");
+    pill.className = "pill-today";
+    pill.textContent = "오늘의 한 건";
+    heroCard.appendChild(pill);
+    heroSlot.appendChild(heroCard);
+    heroBox.hidden = false;
+    first.parentNode.removeChild(first);
+    gridCards = cards.slice(1);
+  }
+
+  // ---- filtering ----------------------------------------------------------
+  function priceOf(el) {
+    var v = el.getAttribute("data-price");
+    if (!v) return null;
+    var n = parseInt(v, 10);
+    return isNaN(n) ? null : n;
+  }
+  function matches(el) {
+    var tags = (el.getAttribute("data-tags") || "").split(/\s+/);
+    if (state.tag !== "all" && tags.indexOf(state.tag) === -1) return false;
+
+    if (state.band !== "all") {
+      var p = priceOf(el);
+      if (p === null) return false;
+      if (state.band === "under20" && !(p < 20000)) return false;
+      if (state.band === "mid" && !(p >= 20000 && p < 30000)) return false;
+      if (state.band === "high" && !(p >= 30000)) return false;
+    }
+
+    if (state.q) {
+      var hay = (el.textContent || "") + " " + (el.getAttribute("data-keywords") || "");
+      if (hay.toLowerCase().indexOf(state.q) === -1) return false;
+    }
+    return true;
+  }
+  function render() {
+    var shown = 0;
+    if (heroCard) {
+      var heroOk = matches(heroCard);
+      heroBox.hidden = !heroOk;
+      if (heroOk) shown++;
+    }
+    for (var i = 0; i < gridCards.length; i++) {
+      var ok = matches(gridCards[i]);
+      gridCards[i].hidden = !ok;
+      if (ok) shown++;
+    }
+    var filtered = state.q || state.tag !== "all" || state.band !== "all";
+    countEl.textContent = (filtered ? "조건에 맞는 " : "전체 ") + shown + "건";
+    emptyEl.hidden = shown !== 0;
+  }
+
+  // ---- wiring -------------------------------------------------------------
+  function pressChip(chip, key) {
+    var row = chip.parentNode;
+    var chips = row.querySelectorAll(".chip");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute("aria-pressed", chips[i] === chip ? "true" : "false");
+    }
+    state[key] = chip.getAttribute(key === "tag" ? "data-tag" : "data-band");
+    render();
+  }
+
+  var tagChips = document.querySelectorAll("[data-tag]");
+  for (var i = 0; i < tagChips.length; i++) {
+    tagChips[i].addEventListener("click", function () { pressChip(this, "tag"); });
+  }
+  var bandChips = document.querySelectorAll("[data-band]");
+  for (var j = 0; j < bandChips.length; j++) {
+    bandChips[j].addEventListener("click", function () { pressChip(this, "band"); });
+  }
+
+  input.addEventListener("input", function () {
+    state.q = input.value.trim().toLowerCase();
+    clearBtn.hidden = !input.value;
+    render();
+  });
+  clearBtn.addEventListener("click", function () {
+    input.value = "";
+    state.q = "";
+    clearBtn.hidden = true;
+    render();
+    input.focus();
+  });
+
+  render();
+})();
+</script>
 </body>
 </html>
